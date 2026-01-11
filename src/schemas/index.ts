@@ -1,0 +1,6 @@
+/**
+ * Exportação centralizada de todos os schemas Zod do projeto.
+ * Organiza validações de formulários por domínio.
+ */
+
+export * from './auth.schema';

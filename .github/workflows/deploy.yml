@@ -1,0 +1,72 @@
+# Workflow de deploy automatico do Frontend Backoffice para Digital Ocean Droplet
+# Dispara automaticamente ao dar push na branch main
+name: Deploy Frontend Backoffice
+
+on:
+  push:
+    branches: ["main"]
+
+  # Permite rodar manualmente via GitHub Actions UI
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout do codigo do repositorio
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      # Configura o agente SSH com a chave privada
+      - name: Configurar SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.DROPLET_SSH_KEY }}
+
+      # Adiciona o host do Droplet aos known_hosts para evitar prompt interativo
+      - name: Adicionar Droplet aos known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.DROPLET_HOST }} >> ~/.ssh/known_hosts
+
+      # Sincroniza o codigo do frontend para o Droplet via rsync
+      - name: Sincronizar frontend-backoffice para o Droplet
+        run: |
+          rsync -avz --delete \
+            --exclude '.git' \
+            --exclude 'node_modules' \
+            --exclude 'dist' \
+            --exclude '.env.local' \
+            --exclude '*.log' \
+            ./ ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }}:/var/www/base/frontend-backoffice-app/
+
+      # Executa rebuild apenas do container frontend
+      - name: Rebuild e restart do frontend
+        run: |
+          ssh ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }} << 'EOF'
+            cd /var/www/base
+            
+            echo "=== Parando container do frontend ==="
+            docker-compose stop frontend-backoffice
+            
+            echo "=== Removendo container e imagem antiga ==="
+            docker-compose rm -f frontend-backoffice
+            docker rmi $(docker images -q 'base-frontend-backoffice*' 2>/dev/null) 2>/dev/null || true
+            docker rmi $(docker images -q 'base_frontend-backoffice*' 2>/dev/null) 2>/dev/null || true
+            
+            echo "=== Rebuildando container do frontend SEM CACHE ==="
+            docker-compose build --no-cache frontend-backoffice
+            
+            echo "=== Subindo container do frontend ==="
+            docker-compose up -d frontend-backoffice
+            
+            echo "=== Limpando imagens nao utilizadas ==="
+            docker image prune -f
+            
+            echo "=== Status dos containers ==="
+            docker-compose ps
+          EOF
+
+      - name: Deploy do frontend concluido
+        run: echo "Deploy do frontend realizado com sucesso em $(date)"

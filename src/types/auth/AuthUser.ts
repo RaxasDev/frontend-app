@@ -1,0 +1,20 @@
+import { UserType } from '../user/UserType';
+
+/**
+ * Interface para usuário autenticado retornado pela API.
+ * Representa os dados básicos do usuário após login.
+ */
+export interface AuthUser {
+  /** Identificador único do usuário */
+  id: string;
+  /** Nome completo do usuário */
+  name: string;
+  /** Email do usuário */
+  email: string;
+  /** Tipo de usuário */
+  userType: UserType;
+  /** Indica se o usuário é desenvolvedor */
+  isDeveloper: boolean;
+  /** ID do customer associado (apenas para UserType = Customer) */
+  customerId?: string;
+}

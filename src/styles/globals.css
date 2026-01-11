@@ -1,0 +1,1373 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+/* Importação dos arquivos de tema separados */
+@import './css/theme-variables.css';
+@import './css/theme-light.css';
+@import './css/theme-utilities.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Estilos base aplicados a todos os elementos.
+ */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display;
+  }
+}
+
+/**
+ * Animações customizadas.
+ */
+@layer utilities {
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes pulse-glow {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 0.8;
+    }
+  }
+
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  .animate-slide-up {
+    animation: slide-up 0.6s ease-out forwards;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.5s ease-out forwards;
+  }
+}
+
+/**
+ * Scrollbar customizada.
+ */
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 4px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground));
+  }
+}
+
+/**
+ * Sistema de Toast/Notificações.
+ * Cores suaves, posicionado no canto superior direito.
+ */
+@layer components {
+  /* Container wrapper para todos os toasts */
+  .toast-wrapper {
+    @apply fixed top-4 right-4 z-[9999] flex flex-col gap-3 max-w-sm w-full pointer-events-none;
+  }
+
+  /* Container individual do toast */
+  .toast-container {
+    @apply relative flex items-start gap-3 p-4 pr-10 rounded-xl shadow-lg pointer-events-auto;
+    @apply backdrop-blur-md border animate-slide-up;
+    @apply w-full max-w-sm;
+  }
+
+  /* Variante de sucesso - verde claro suave */
+  .toast-success {
+    @apply bg-emerald-950/80 border-emerald-800/50;
+  }
+
+  /* Variante de erro - vermelho suave */
+  .toast-error {
+    @apply bg-rose-950/80 border-rose-800/50;
+  }
+
+  /* Variante de aviso - amarelo suave */
+  .toast-warning {
+    @apply bg-amber-950/80 border-amber-800/50;
+  }
+
+  /* Variante informativa - azul suave */
+  .toast-info {
+    @apply bg-sky-950/80 border-sky-800/50;
+  }
+
+  /* Ícone do toast */
+  .toast-icon {
+    @apply flex-shrink-0 mt-0.5;
+  }
+
+  /* Conteúdo do toast */
+  .toast-content {
+    @apply flex flex-col gap-0.5 flex-1 min-w-0;
+  }
+
+  /* Título do toast */
+  .toast-title {
+    @apply text-sm font-medium text-foreground leading-tight;
+  }
+
+  /* Descrição do toast */
+  .toast-description {
+    @apply text-xs text-muted-foreground leading-relaxed;
+  }
+
+  /* Botão de fechar */
+  .toast-close {
+    @apply absolute top-3 right-3 p-1 rounded-md text-muted-foreground;
+    @apply hover:text-foreground hover:bg-white/10 transition-all duration-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-white/20;
+  }
+
+  /* Track da barra de progresso */
+  .toast-progress-track {
+    @apply absolute bottom-0 left-0 right-0 h-1 bg-white/10 rounded-b-xl overflow-hidden;
+  }
+
+  /* Barra de progresso */
+  .toast-progress-bar {
+    @apply h-full transition-all duration-100 ease-linear;
+  }
+
+  /* Cores da barra de progresso por variante */
+  .toast-progress-success {
+    @apply bg-emerald-400/60;
+  }
+
+  .toast-progress-error {
+    @apply bg-rose-400/60;
+  }
+
+  .toast-progress-warning {
+    @apply bg-amber-400/60;
+  }
+
+  .toast-progress-info {
+    @apply bg-sky-400/60;
+  }
+
+  /* Animação de saída */
+  .toast-exit {
+    animation: toast-slide-out 0.3s ease-in forwards;
+  }
+
+  @keyframes toast-slide-out {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+}
+
+/**
+ * Toast com suporte a tema claro.
+ */
+.light .toast-success {
+  @apply bg-emerald-50/90 border-emerald-200;
+}
+
+.light .toast-error {
+  @apply bg-rose-50/90 border-rose-200;
+}
+
+.light .toast-warning {
+  @apply bg-amber-50/90 border-amber-200;
+}
+
+.light .toast-info {
+  @apply bg-sky-50/90 border-sky-200;
+}
+
+.light .toast-close {
+  @apply hover:bg-black/5;
+}
+
+.light .toast-progress-track {
+  @apply bg-black/5;
+}
+
+/**
+ * Responsividade do Toast.
+ */
+@layer utilities {
+  /* Mobile - toast ocupa mais largura */
+  @media (max-width: 640px) {
+    .toast-wrapper {
+      @apply left-4 right-4 max-w-none;
+    }
+
+    .toast-container {
+      @apply max-w-none;
+    }
+  }
+}
+
+/**
+ * Layout Principal.
+ */
+@layer components {
+  .main-layout {
+    @apply min-h-screen bg-background flex;
+  }
+
+  .main-layout-sidebar {
+    @apply hidden lg:block;
+  }
+
+  .main-layout-overlay {
+    @apply fixed inset-0 bg-black/50 z-40 lg:hidden;
+  }
+
+  .main-layout-mobile-sidebar {
+    @apply fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full transition-transform duration-300 lg:hidden;
+  }
+
+  .main-layout-mobile-sidebar-open {
+    @apply translate-x-0;
+  }
+
+  .main-layout-mobile-close {
+    @apply absolute top-4 right-4 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors;
+  }
+
+  .main-layout-content {
+    @apply flex-1 flex flex-col min-h-screen transition-all duration-300;
+    margin-left: 256px;
+  }
+
+  .main-layout-content-expanded {
+    margin-left: 80px;
+  }
+
+  .main-layout-main {
+    @apply flex-1 p-4 overflow-x-hidden;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  @media (max-width: 1024px) {
+    .main-layout-content {
+      margin-left: 0;
+    }
+  }
+}
+
+/**
+ * Sidebar.
+ */
+@layer components {
+  .sidebar {
+    @apply fixed left-0 top-0 h-screen w-64 bg-card border-r border-border flex flex-col z-30;
+    @apply transition-all duration-300;
+  }
+
+  .sidebar-collapsed {
+    @apply w-20;
+  }
+
+  .sidebar-header {
+    @apply flex items-center justify-between h-16 px-4 border-b border-border;
+  }
+
+  .sidebar-logo {
+    @apply flex items-center gap-2 overflow-hidden transition-all duration-300;
+  }
+
+  .sidebar-logo-collapsed {
+    @apply justify-center;
+  }
+
+  .sidebar-toggle {
+    @apply p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors;
+    @apply hidden lg:flex;
+  }
+
+  .sidebar-nav {
+    @apply flex-1 overflow-y-auto py-4 scrollbar-thin;
+  }
+
+  .sidebar-group {
+    @apply mb-4;
+  }
+
+  .sidebar-group-title {
+    @apply px-4 mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider;
+  }
+
+  .sidebar-menu {
+    @apply space-y-1 px-2;
+  }
+
+  .sidebar-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium;
+    @apply text-muted-foreground hover:text-foreground hover:bg-muted;
+    @apply transition-all duration-200;
+  }
+
+  .sidebar-item-active {
+    @apply text-primary bg-primary/10 hover:bg-primary/15;
+  }
+
+  .sidebar-item-disabled {
+    @apply opacity-50 pointer-events-none;
+  }
+
+  .sidebar-item-collapsed {
+    @apply justify-center px-2;
+  }
+
+  .sidebar-item-icon {
+    @apply w-5 h-5 flex-shrink-0;
+  }
+
+  .sidebar-item-label {
+    @apply truncate;
+  }
+
+  .sidebar-footer {
+    @apply border-t border-border p-4 space-y-3;
+  }
+
+  .sidebar-user {
+    @apply flex items-center gap-3;
+  }
+
+  .sidebar-user-collapsed {
+    @apply justify-center;
+  }
+
+  .sidebar-user-avatar {
+    @apply w-10 h-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-semibold text-sm flex-shrink-0;
+  }
+
+  .sidebar-user-info {
+    @apply flex flex-col min-w-0;
+  }
+
+  .sidebar-user-name {
+    @apply text-sm font-medium text-foreground truncate;
+  }
+
+  .sidebar-user-email {
+    @apply text-xs text-muted-foreground truncate;
+  }
+
+  .sidebar-logout {
+    @apply flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm font-medium;
+    @apply text-muted-foreground hover:text-destructive hover:bg-destructive/10;
+    @apply transition-all duration-200;
+  }
+
+  .sidebar-logout-collapsed {
+    @apply justify-center px-2;
+  }
+}
+
+/**
+ * Header.
+ */
+@layer components {
+  .header {
+    @apply sticky top-0 z-20 h-16 px-4 sm:px-6 lg:px-8 bg-background/80 backdrop-blur-md border-b border-border;
+    @apply flex items-center justify-between gap-4;
+  }
+
+  .header-left {
+    @apply flex items-center gap-4;
+  }
+
+  .header-menu-button {
+    @apply lg:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors;
+  }
+
+  .header-title-container {
+    @apply hidden sm:block;
+  }
+
+  .header-title {
+    @apply font-display text-lg font-semibold;
+  }
+
+  .header-subtitle {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .header-right {
+    @apply flex items-center gap-2 sm:gap-4;
+  }
+
+  /* Botão de busca que abre o Command Palette */
+  .header-search-button {
+    @apply hidden sm:flex items-center gap-2 h-9 px-3 rounded-lg;
+    @apply bg-muted border border-transparent text-sm text-muted-foreground;
+    @apply hover:border-border hover:text-foreground;
+    @apply transition-all duration-200 cursor-pointer;
+  }
+
+  .header-search-button-icon {
+    @apply w-4 h-4;
+  }
+
+  .header-search-button-text {
+    @apply hidden md:inline text-muted-foreground;
+  }
+
+  .header-search-button-kbd {
+    @apply hidden lg:inline ml-2 px-1.5 py-0.5 rounded text-[10px] font-mono;
+    @apply bg-background border border-border text-muted-foreground;
+  }
+
+  /* Versão mobile do botão de busca (apenas ícone) */
+  .header-search-button-mobile {
+    @apply sm:hidden p-2 rounded-lg text-muted-foreground;
+    @apply hover:text-foreground hover:bg-muted transition-colors;
+  }
+
+  /* Estilos antigos mantidos para compatibilidade */
+  .header-search {
+    @apply relative hidden md:block;
+  }
+
+  .header-search-icon {
+    @apply absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground;
+  }
+
+  .header-search-input {
+    @apply w-64 h-9 pl-9 pr-4 rounded-lg bg-muted border border-transparent text-sm;
+    @apply placeholder:text-muted-foreground;
+    @apply focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary;
+    @apply transition-all duration-200;
+  }
+
+  .header-icon-button {
+    @apply relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors;
+  }
+
+  .header-notification-badge {
+    @apply absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full;
+  }
+}
+
+/**
+ * Page Container.
+ */
+@layer components {
+  .page-container {
+    @apply space-y-6 overflow-x-hidden;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .page-header {
+    @apply flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4;
+  }
+
+  .page-header-text {
+    @apply space-y-1;
+  }
+
+  .page-title {
+    @apply font-display text-2xl font-bold;
+  }
+
+  .page-description {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .page-actions {
+    @apply flex items-center gap-2;
+  }
+
+  .page-content {
+    @apply space-y-6;
+  }
+}
+
+/**
+ * Card Component.
+ */
+@layer components {
+  .card {
+    @apply bg-card text-card-foreground rounded-xl border border-border overflow-hidden;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .card-bordered {
+    @apply border-2;
+  }
+
+  .card-elevated {
+    @apply shadow-card;
+  }
+
+  .card-header {
+    @apply flex flex-col gap-1.5 p-6;
+  }
+
+  .card-title {
+    @apply font-display text-lg font-semibold leading-none tracking-tight;
+  }
+
+  .card-description {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .card-content {
+    @apply p-6 pt-0 overflow-x-auto;
+    box-sizing: border-box;
+  }
+
+  .card-footer {
+    @apply flex items-center p-6 pt-0;
+  }
+}
+
+/* Card content max-width por breakpoint */
+@media (max-width: 400px) {
+  .card-content {
+    max-width: 328px; /* 360px - padding 16px cada lado */
+  }
+}
+
+@media (min-width: 401px) and (max-width: 480px) {
+  .card-content {
+    max-width: 448px;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 640px) {
+  .card-content {
+    max-width: 608px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 768px) {
+  .card-content {
+    max-width: 736px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .card-content {
+    max-width: 992px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .card-content {
+    max-width: calc(100vw - 288px); /* desconta sidebar (256px) + paddings (32px) */
+  }
+}
+
+/**
+ * Badge Component.
+ */
+@layer components {
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full font-medium transition-colors;
+  }
+
+  .badge-sm {
+    @apply px-2 py-0.5 text-xs;
+  }
+
+  .badge-md {
+    @apply px-2.5 py-0.5 text-xs;
+  }
+
+  .badge-lg {
+    @apply px-3 py-1 text-sm;
+  }
+
+  .badge-default {
+    @apply bg-muted text-muted-foreground;
+  }
+
+  .badge-primary {
+    @apply bg-primary/20 text-primary;
+  }
+
+  .badge-secondary {
+    @apply bg-secondary text-secondary-foreground;
+  }
+
+  .badge-success {
+    @apply bg-emerald-500/20 text-emerald-400;
+  }
+
+  .badge-warning {
+    @apply bg-amber-500/20 text-amber-400;
+  }
+
+  .badge-danger {
+    @apply bg-rose-500/20 text-rose-400;
+  }
+
+  .badge-outline {
+    @apply border border-border bg-transparent text-foreground;
+  }
+
+  .badge-icon {
+    @apply w-3 h-3;
+  }
+}
+
+/**
+ * Badge com suporte a tema claro.
+ */
+.light .badge-success {
+  @apply bg-emerald-100 text-emerald-700;
+}
+
+.light .badge-warning {
+  @apply bg-amber-100 text-amber-700;
+}
+
+.light .badge-danger {
+  @apply bg-rose-100 text-rose-700;
+}
+
+/**
+ * Avatar Component.
+ */
+@layer components {
+  .avatar {
+    @apply relative inline-flex items-center justify-center overflow-hidden;
+  }
+
+  .avatar-xs {
+    @apply w-6 h-6 text-xs;
+  }
+
+  .avatar-sm {
+    @apply w-8 h-8 text-xs;
+  }
+
+  .avatar-md {
+    @apply w-10 h-10 text-sm;
+  }
+
+  .avatar-lg {
+    @apply w-12 h-12 text-base;
+  }
+
+  .avatar-xl {
+    @apply w-16 h-16 text-lg;
+  }
+
+  .avatar-circle {
+    @apply rounded-full;
+  }
+
+  .avatar-rounded {
+    @apply rounded-lg;
+  }
+
+  .avatar-square {
+    @apply rounded-none;
+  }
+
+  .avatar-image {
+    @apply w-full h-full object-cover;
+  }
+
+  .avatar-initials {
+    @apply font-semibold text-white;
+  }
+}
+
+/**
+ * Empty State Component.
+ */
+@layer components {
+  .empty-state {
+    @apply flex flex-col items-center justify-center py-12 px-4 text-center;
+  }
+
+  .empty-state-icon {
+    @apply text-muted-foreground mb-4;
+  }
+
+  .empty-state-title {
+    @apply font-display text-lg font-semibold mb-2;
+  }
+
+  .empty-state-description {
+    @apply text-sm text-muted-foreground max-w-sm mb-6;
+  }
+
+  .empty-state-action {
+    @apply flex items-center gap-2;
+  }
+}
+
+/**
+ * Data Table Component.
+ */
+@layer components {
+  .data-table-container {
+    @apply w-full;
+  }
+
+  .data-table-wrapper {
+    @apply overflow-x-auto -mx-px;
+    /* Garante scroll suave em mobile/tablet */
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .data-table {
+    @apply w-full border-collapse;
+    /* Garante largura mínima para evitar colunas muito comprimidas */
+    min-width: 700px;
+  }
+
+  .data-table-head {
+    @apply bg-muted/50;
+  }
+
+  .data-table-th {
+    @apply px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider;
+    @apply border-b border-border whitespace-nowrap;
+  }
+
+  .data-table-th-sortable {
+    @apply cursor-pointer select-none hover:text-foreground transition-colors;
+  }
+
+  .data-table-th-content {
+    @apply flex items-center gap-2;
+  }
+
+  .data-table-body {
+    @apply divide-y divide-border;
+  }
+
+  .data-table-row {
+    @apply bg-card hover:bg-muted/30 transition-colors;
+  }
+
+  .data-table-row-clickable {
+    @apply cursor-pointer;
+  }
+
+  .data-table-row-selected {
+    @apply bg-primary/10 hover:bg-primary/15;
+  }
+
+  .data-table-td {
+    @apply px-4 py-3 text-sm;
+  }
+
+  .data-table-loading {
+    @apply px-4 py-12 text-center text-muted-foreground;
+  }
+
+  .data-table-empty {
+    @apply px-4 py-8;
+  }
+}
+
+/**
+ * Pagination Component.
+ */
+@layer components {
+  .pagination {
+    @apply flex flex-col sm:flex-row items-center justify-between gap-3 px-3 py-3;
+  }
+
+  .pagination-info {
+    @apply text-center sm:text-left text-xs sm:text-sm;
+  }
+
+  .pagination-controls {
+    @apply flex items-center gap-2 sm:gap-4 flex-wrap justify-center;
+  }
+
+  .pagination-size {
+    @apply flex items-center gap-1 sm:gap-2;
+  }
+
+  .pagination-size label {
+    @apply text-xs sm:text-sm;
+  }
+
+  .pagination-select {
+    @apply h-7 sm:h-8 px-1.5 sm:px-2 rounded-md bg-muted border border-border text-xs sm:text-sm;
+    @apply focus:outline-none focus:ring-2 focus:ring-ring;
+  }
+
+  .pagination-nav {
+    @apply flex items-center gap-0.5 sm:gap-1;
+  }
+
+  .pagination-button {
+    @apply h-7 w-7 sm:h-8 sm:w-8;
+  }
+
+  .pagination-current {
+    @apply px-2 sm:px-3 text-xs sm:text-sm font-medium;
+  }
+
+  .pagination-numbers {
+    @apply flex items-center gap-0.5 sm:gap-1;
+  }
+
+  .pagination-number {
+    @apply h-7 w-7 sm:h-8 sm:w-8 text-xs sm:text-sm font-medium;
+  }
+
+  .pagination-number-active {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+
+  .pagination-ellipsis {
+    @apply px-1 sm:px-2 text-muted-foreground text-xs sm:text-sm;
+  }
+}
+
+/* Ajustes de paginação para telas muito pequenas */
+@media (max-width: 400px) {
+  .pagination {
+    @apply px-2 gap-2;
+  }
+
+  .pagination-controls {
+    @apply gap-1;
+  }
+
+  .pagination-size {
+    @apply hidden;
+  }
+
+  .pagination-button {
+    @apply h-6 w-6;
+  }
+
+  .pagination-button svg {
+    @apply w-3 h-3;
+  }
+
+  .pagination-current {
+    @apply px-1.5 text-xs;
+  }
+
+  .pagination-numbers {
+    @apply gap-0.5;
+  }
+
+  .pagination-number {
+    @apply h-6 w-6 text-xs;
+  }
+
+  .pagination-ellipsis {
+    @apply px-0.5 text-xs;
+  }
+}
+
+/**
+ * Data Table Component.
+ * Tabela de dados com ordenação, seleção e estados.
+ */
+@layer components {
+  .data-table-container {
+    @apply w-full;
+  }
+
+  .data-table-wrapper {
+    @apply overflow-x-auto -mx-px;
+    /* Garante scroll suave em mobile/tablet */
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .data-table {
+    @apply w-full border-collapse;
+  }
+
+  .data-table-head {
+    @apply bg-muted/50;
+  }
+
+  .data-table-th {
+    @apply px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider;
+    @apply border-b border-border whitespace-nowrap;
+  }
+
+  .data-table-th-sortable {
+    @apply cursor-pointer select-none hover:text-foreground transition-colors;
+  }
+
+  .data-table-th-content {
+    @apply flex items-center gap-2;
+  }
+
+  .data-table-body {
+    @apply divide-y divide-border;
+  }
+
+  .data-table-row {
+    @apply bg-card hover:bg-muted/30 transition-colors;
+  }
+
+  .data-table-row-clickable {
+    @apply cursor-pointer;
+  }
+
+  .data-table-row-selected {
+    @apply bg-primary/10 hover:bg-primary/15;
+  }
+
+  .data-table-td {
+    @apply px-4 py-3 text-sm;
+  }
+
+  .data-table-loading {
+    @apply px-4 py-12 text-center text-muted-foreground;
+  }
+
+  .data-table-empty {
+    @apply px-4 py-8;
+  }
+}
+
+/**
+ * Responsive Data Table Component.
+ * Em desktop exibe como tabela, em mobile exibe como cards.
+ */
+@layer components {
+  .responsive-table-container {
+    @apply w-full overflow-hidden;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Cards Container */
+  .responsive-table-cards {
+    @apply flex flex-col gap-3 p-2;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Card Individual */
+  .responsive-table-card {
+    @apply bg-card border border-border rounded-xl p-3;
+    @apply transition-all duration-200;
+    @apply w-full overflow-hidden;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .responsive-table-card-clickable {
+    @apply cursor-pointer hover:border-primary/50 hover:shadow-md;
+  }
+
+  .responsive-table-card-selected {
+    @apply border-primary bg-primary/5;
+  }
+
+  /* Header do Card */
+  .responsive-table-card-header {
+    @apply flex items-start justify-between gap-2 mb-3;
+  }
+
+  .responsive-table-card-title-wrapper {
+    @apply flex-1 min-w-0 overflow-hidden;
+  }
+
+  .responsive-table-card-title {
+    @apply font-medium text-foreground text-sm truncate;
+  }
+
+  .responsive-table-card-subtitle {
+    @apply text-xs text-muted-foreground mt-0.5 truncate;
+  }
+
+  .responsive-table-card-actions {
+    @apply flex items-center gap-0.5 flex-shrink-0;
+  }
+
+  /* Botões de ação menores no card */
+  .responsive-table-card-actions button {
+    @apply h-7 w-7;
+  }
+
+  .responsive-table-card-actions svg {
+    @apply w-3.5 h-3.5;
+  }
+
+  /* Body do Card - Coluna única para melhor visualização */
+  .responsive-table-card-body {
+    @apply grid grid-cols-1 gap-2 pt-3 border-t border-border;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .responsive-table-card-field {
+    @apply flex items-center justify-between gap-2 min-w-0 overflow-hidden;
+    max-width: 100%;
+  }
+
+  .responsive-table-card-label {
+    @apply text-[10px] text-muted-foreground uppercase tracking-wide flex-shrink-0;
+  }
+
+  .responsive-table-card-value {
+    @apply text-xs text-foreground truncate text-right;
+    max-width: 60%;
+  }
+
+  /* Estados de Loading e Empty */
+  .responsive-table-loading {
+    @apply flex flex-col items-center justify-center gap-3 py-12;
+  }
+
+  .responsive-table-empty {
+    @apply py-8;
+  }
+}
+
+/* Ajustes para telas muito pequenas (360px) */
+@media (max-width: 400px) {
+  .responsive-table-cards {
+    @apply p-1 gap-2;
+  }
+
+  .responsive-table-card {
+    @apply p-2 rounded-lg;
+  }
+
+  .responsive-table-card-header {
+    @apply gap-1 mb-2;
+  }
+
+  .responsive-table-card-body {
+    @apply gap-1.5 pt-2;
+  }
+
+  .responsive-table-card-actions {
+    @apply gap-0;
+  }
+
+  .responsive-table-card-actions button {
+    @apply h-6 w-6;
+  }
+
+  .responsive-table-card-actions svg {
+    @apply w-3 h-3;
+  }
+
+  .responsive-table-card-label {
+    @apply text-[9px];
+  }
+
+  .responsive-table-card-value {
+    @apply text-[11px];
+    max-width: 55%;
+  }
+}
+
+/**
+ * Tema claro para Responsive Data Table.
+ */
+.light .responsive-table-card {
+  @apply shadow-sm;
+}
+
+.light .responsive-table-card-clickable:hover {
+  @apply shadow-md;
+}
+
+/**
+ * Command Palette Component.
+ * Modal de busca rápida para navegação entre menus.
+ */
+@layer components {
+  /* Overlay escuro */
+  .command-palette-overlay {
+    @apply fixed inset-0 z-50 flex items-start justify-center;
+    @apply bg-black/50 backdrop-blur-sm;
+    @apply pt-[15vh] sm:pt-[20vh];
+    animation: fade-in 0.15s ease-out;
+  }
+
+  /* Container do modal */
+  .command-palette {
+    @apply w-full max-w-lg mx-4 bg-card border border-border rounded-xl shadow-2xl overflow-hidden;
+    animation: slide-up 0.2s ease-out;
+  }
+
+  /* Header com campo de busca */
+  .command-palette-header {
+    @apply flex items-center gap-3 px-4 py-3 border-b border-border;
+  }
+
+  .command-palette-search-icon {
+    @apply w-5 h-5 text-muted-foreground flex-shrink-0;
+  }
+
+  .command-palette-input {
+    @apply flex-1 bg-transparent text-foreground text-sm;
+    @apply placeholder:text-muted-foreground;
+    @apply focus:outline-none;
+  }
+
+  .command-palette-close {
+    @apply p-1 rounded-md text-muted-foreground;
+    @apply hover:text-foreground hover:bg-muted;
+    @apply transition-colors flex-shrink-0;
+  }
+
+  /* Lista de resultados */
+  .command-palette-list {
+    @apply max-h-[50vh] overflow-y-auto py-2 scrollbar-thin;
+  }
+
+  /* Estado vazio */
+  .command-palette-empty {
+    @apply px-4 py-8 text-center text-sm text-muted-foreground;
+  }
+
+  /* Grupo de itens */
+  .command-palette-group {
+    @apply px-2;
+  }
+
+  .command-palette-group-title {
+    @apply px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider;
+  }
+
+  /* Item individual */
+  .command-palette-item {
+    @apply w-full flex items-center gap-3 px-3 py-2.5 rounded-lg;
+    @apply text-left text-sm text-foreground;
+    @apply hover:bg-muted transition-colors;
+    @apply focus:outline-none;
+  }
+
+  .command-palette-item-selected {
+    @apply bg-primary/10 text-primary;
+  }
+
+  .command-palette-item-disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+
+  .command-palette-item-icon {
+    @apply w-4 h-4 flex-shrink-0;
+  }
+
+  .command-palette-item-label {
+    @apply flex-1;
+  }
+
+  .command-palette-item-badge {
+    @apply text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground;
+  }
+
+  .command-palette-item-action-hint {
+    @apply text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium;
+  }
+
+  /* Footer com atalhos */
+  .command-palette-footer {
+    @apply flex items-center justify-center gap-4 px-4 py-2 border-t border-border bg-muted/30;
+  }
+
+  .command-palette-shortcut {
+    @apply flex items-center gap-1.5 text-xs text-muted-foreground;
+  }
+
+  .command-palette-shortcut kbd {
+    @apply px-1.5 py-0.5 rounded bg-muted border border-border text-[10px] font-mono;
+  }
+}
+
+/* Ajustes para telas pequenas */
+@media (max-width: 640px) {
+  .command-palette-overlay {
+    @apply pt-4 items-start;
+  }
+
+  .command-palette {
+    @apply mx-2 max-w-none;
+  }
+
+  .command-palette-footer {
+    @apply gap-2;
+  }
+
+  .command-palette-shortcut span {
+    @apply hidden;
+  }
+}
+
+/**
+ * Tema claro para Command Palette.
+ */
+.light .command-palette {
+  @apply shadow-xl;
+}
+
+.light .command-palette-shortcut kbd {
+  @apply bg-white shadow-sm;
+}
+
+/**
+ * Time Picker e Date Picker Components.
+ * Estilos para inputs de data e hora nativos.
+ */
+@layer components {
+  /* Reset para inputs de time e date */
+  .time-picker-input,
+  .date-picker-input {
+    /* Remove o padding extra do webkit */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+
+  /* Esconde o ícone nativo do calendário/relógio - usamos nosso próprio ícone */
+  .time-picker-input::-webkit-calendar-picker-indicator,
+  .date-picker-input::-webkit-calendar-picker-indicator {
+    display: none;
+    -webkit-appearance: none;
+  }
+
+  /* Remove o spinner padrão do input time no Firefox */
+  .time-picker-input::-webkit-inner-spin-button,
+  .date-picker-input::-webkit-inner-spin-button {
+    display: none;
+  }
+
+  /* Garante que o texto ocupe todo o espaço disponível */
+  .time-picker-input,
+  .date-picker-input {
+    @apply py-2;
+  }
+
+  /* Estilo específico quando vazio - remove espaço em branco */
+  .time-picker-input:invalid,
+  .date-picker-input:invalid {
+    @apply text-muted-foreground;
+  }
+
+  /* Ajusta a cor do placeholder no formato de hora */
+  .time-picker-input::placeholder,
+  .date-picker-input::placeholder {
+    @apply text-muted-foreground;
+  }
+
+  /* Fix para o clear button no Edge/Chrome */
+  .time-picker-input::-webkit-clear-button,
+  .date-picker-input::-webkit-clear-button {
+    display: none;
+  }
+
+  /* Estiliza os campos de edição do time input para remover espaços extras */
+  .time-picker-input::-webkit-datetime-edit,
+  .date-picker-input::-webkit-datetime-edit {
+    @apply flex items-center p-0;
+  }
+
+  .time-picker-input::-webkit-datetime-edit-fields-wrapper,
+  .date-picker-input::-webkit-datetime-edit-fields-wrapper {
+    @apply p-0;
+  }
+
+  /* Remove setas de incremento do time input */
+  .time-picker-input::-webkit-datetime-edit-ampm-field,
+  .time-picker-input::-webkit-datetime-edit-day-field,
+  .time-picker-input::-webkit-datetime-edit-hour-field,
+  .time-picker-input::-webkit-datetime-edit-millisecond-field,
+  .time-picker-input::-webkit-datetime-edit-minute-field,
+  .time-picker-input::-webkit-datetime-edit-month-field,
+  .time-picker-input::-webkit-datetime-edit-second-field,
+  .time-picker-input::-webkit-datetime-edit-year-field {
+    @apply py-0;
+  }
+
+  .date-picker-input::-webkit-datetime-edit-day-field,
+  .date-picker-input::-webkit-datetime-edit-month-field,
+  .date-picker-input::-webkit-datetime-edit-year-field {
+    @apply py-0;
+  }
+
+  /* Remove texto separador extra */
+  .time-picker-input::-webkit-datetime-edit-text {
+    @apply p-0;
+  }
+}

@@ -1,0 +1,274 @@
+import { useState } from 'react';
+import { NavLink } from 'react-router-dom';
+import {
+  Home,
+  ChevronLeft,
+  ChevronRight,
+  LogOut,
+  FileText,
+  FolderOpen,
+  Sun,
+  Moon,
+  ChevronDown,
+  Settings,
+  type LucideIcon,
+} from 'lucide-react';
+import { cn } from '@/utils';
+import { useAuthStore } from '@/stores';
+import { useTheme } from '@/hooks/theme/useTheme';
+import { ROUTES } from '@/config/routes';
+import { authService } from '@/services/auth';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui';
+
+/**
+ * Interface para item de navegação do menu.
+ */
+export interface NavItem {
+  /** Identificador único */
+  id: string;
+  /** Rótulo exibido */
+  label: string;
+  /** Caminho da rota */
+  path: string;
+  /** Ícone do item */
+  icon: LucideIcon;
+  /** Se o item está desabilitado */
+  disabled?: boolean;
+}
+
+/**
+ * Interface para grupo de navegação.
+ */
+export interface NavGroup {
+  /** Título do grupo */
+  title?: string;
+  /** Itens do grupo */
+  items: NavItem[];
+}
+
+/**
+ * Props do componente Sidebar.
+ */
+export interface SidebarProps {
+  /** Grupos de navegação */
+  navGroups?: NavGroup[];
+  /** Se a sidebar está colapsada */
+  collapsed?: boolean;
+  /** Callback ao alternar collapse */
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** Classes CSS adicionais */
+  className?: string;
+}
+
+/**
+ * Itens de navegação do Portal do Cliente.
+ */
+const defaultNavGroups: NavGroup[] = [
+  {
+    title: 'Menu',
+    items: [
+      { id: 'home', label: 'Home', path: ROUTES.HOME, icon: Home },
+      { id: 'nfe', label: 'Emitir NF-e', path: ROUTES.NFE, icon: FileText },
+      { id: 'documents', label: 'Documentos', path: ROUTES.DOCUMENTS, icon: FolderOpen },
+    ],
+  },
+];
+
+/**
+ * Componente de navegação lateral responsivo para o Portal do Cliente.
+ * Suporta modo colapsado e itens de menu customizáveis.
+ * @param props - Propriedades do componente
+ * @returns Componente React da sidebar
+ */
+export const Sidebar: React.FC<SidebarProps> = ({
+  navGroups = defaultNavGroups,
+  collapsed: controlledCollapsed,
+  onCollapsedChange,
+  className,
+}) => {
+  const [internalCollapsed, setInternalCollapsed] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { user, clearAuth } = useAuthStore();
+  const { isDark, setTheme } = useTheme();
+
+  const collapsed = controlledCollapsed ?? internalCollapsed;
+  const setCollapsed = onCollapsedChange ?? setInternalCollapsed;
+
+  /**
+   * Alterna o estado de collapse da sidebar.
+   */
+  const toggleCollapse = (): void => {
+    setCollapsed(!collapsed);
+  };
+
+  /**
+   * Realiza o logout do usuário.
+   * Chama o endpoint de logout para invalidar o refresh token no backend.
+   */
+  const handleLogout = async (): Promise<void> => {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
+
+    try {
+      // Tenta invalidar o refresh token no backend
+      await authService.logout();
+    } catch (error) {
+      // Mesmo se falhar, continua com o logout local
+      console.warn('Erro ao fazer logout no servidor:', error);
+    } finally {
+      // Limpa os dados locais e redireciona
+      clearAuth();
+    }
+  };
+
+  return (
+    <aside
+      className={cn('sidebar', collapsed && 'sidebar-collapsed', className)}
+    >
+      {/* Header da Sidebar */}
+      <div className="sidebar-header">
+        <div className={cn('sidebar-logo', collapsed && 'sidebar-logo-collapsed')}>
+          {collapsed ? (
+            <img
+              src="/favicon.png"
+              alt="Logo"
+              className="w-8 h-12 object-contain"
+            />
+          ) : (
+            <img
+              src={isDark ? '/logo-with-text-white.png' : '/logo-with-text.png'}
+              alt="Logo"
+              className="h-12 w-auto object-contain"
+            />
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={toggleCollapse}
+          className="sidebar-toggle"
+          aria-label={collapsed ? 'Expandir menu' : 'Colapsar menu'}
+        >
+          {collapsed ? (
+            <ChevronRight className="w-4 h-4" />
+          ) : (
+            <ChevronLeft className="w-4 h-4" />
+          )}
+        </button>
+      </div>
+
+      {/* Navegação */}
+      <nav className="sidebar-nav">
+        {navGroups.map((group, groupIndex) => (
+          <div key={groupIndex} className="sidebar-group">
+            {group.title && !collapsed && (
+              <span className="sidebar-group-title">{group.title}</span>
+            )}
+
+            <ul className="sidebar-menu">
+              {group.items.map((item) => (
+                <li key={item.id}>
+                  <NavLink
+                    to={item.path}
+                    className={({ isActive }) =>
+                      cn(
+                        'sidebar-item',
+                        isActive && 'sidebar-item-active',
+                        item.disabled && 'sidebar-item-disabled',
+                        collapsed && 'sidebar-item-collapsed'
+                      )
+                    }
+                    onClick={(e) => item.disabled && e.preventDefault()}
+                    title={collapsed ? item.label : undefined}
+                  >
+                    <item.icon className="sidebar-item-icon" />
+                    {!collapsed && (
+                      <span className="sidebar-item-label">{item.label}</span>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      {/* Footer da Sidebar */}
+      <div className="sidebar-footer">
+        {/* Menu do usuário com dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                'sidebar-user w-full cursor-pointer',
+                collapsed && 'sidebar-user-collapsed'
+              )}
+              title={collapsed ? user?.name : undefined}
+            >
+              <div className="sidebar-user-avatar">
+                {user?.name?.charAt(0).toUpperCase() || 'U'}
+              </div>
+              {!collapsed && (
+                <>
+                  <div className="sidebar-user-info flex-1 text-left">
+                    <span className="sidebar-user-name">{user?.name || 'Usuário'}</span>
+                    <span className="sidebar-user-email">{user?.email || ''}</span>
+                  </div>
+                  <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                </>
+              )}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" side="top" className="w-56">
+            <DropdownMenuLabel>
+              <div className="flex flex-col">
+                <span className="font-medium">{user?.name || 'Usuário'}</span>
+                <span className="text-xs text-muted-foreground">{user?.email || ''}</span>
+              </div>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => isDark ? setTheme('light') : setTheme('dark')}
+              className="cursor-pointer"
+            >
+              {isDark ? (
+                <>
+                  <Sun className="w-4 h-4 mr-2" />
+                  Tema Claro
+                </>
+              ) : (
+                <>
+                  <Moon className="w-4 h-4 mr-2" />
+                  Tema Escuro
+                </>
+              )}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled className="cursor-not-allowed">
+              <Settings className="w-4 h-4 mr-2" />
+              Configurações
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="cursor-pointer text-destructive focus:text-destructive"
+            >
+              <LogOut className={cn('w-4 h-4 mr-2', isLoggingOut && 'animate-pulse')} />
+              {isLoggingOut ? 'Saindo...' : 'Sair'}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </aside>
+  );
+};
+
+export default Sidebar;

@@ -1,0 +1,108 @@
+/**
+ * Variáveis CSS do tema escuro (padrão).
+ * Sistema de cores baseado na identidade visual Praxium.
+ * Cores extraídas da logo: Navy, Blue, Teal, Lime.
+ */
+:root {
+  /* ========================================
+   * CORES BASE - TEMA ESCURO
+   * ======================================== */
+
+  /* Fundo geral da aplicação - azul muito escuro */
+  --background: 220 47% 4%;
+  /* Texto principal - branco azulado */
+  --foreground: 216 33% 97%;
+
+  /* ========================================
+   * CARDS E POPOVERS
+   * ======================================== */
+
+  /* Fundo de cards - levemente acima do background */
+  --card: 220 47% 6%;
+  --card-foreground: 216 33% 97%;
+
+  /* Popovers e dropdowns */
+  --popover: 220 47% 6%;
+  --popover-foreground: 216 33% 97%;
+
+  /* ========================================
+   * COR PRIMÁRIA - Brand Teal (#00A7A0)
+   * Azul-esverdeado vibrante para CTAs
+   * ======================================== */
+
+  --primary: 177 100% 33%;
+  --primary-foreground: 0 0% 100%;
+
+  /* ========================================
+   * COR SECUNDÁRIA
+   * Cinza azulado para elementos neutros
+   * ======================================== */
+
+  --secondary: 220 30% 12%;
+  --secondary-foreground: 216 33% 97%;
+
+  /* ========================================
+   * MUTED - Textos e fundos secundários
+   * ======================================== */
+
+  --muted: 220 26% 14%;
+  --muted-foreground: 218 11% 65%;
+
+  /* ========================================
+   * ACCENT - Brand Teal (#00A7A0)
+   * Azul-esverdeado para highlights
+   * ======================================== */
+
+  --accent: 177 100% 33%;
+  --accent-foreground: 0 0% 100%;
+
+  /* ========================================
+   * DESTRUCTIVE - Erros e ações destrutivas
+   * ======================================== */
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 210 40% 98%;
+
+  /* ========================================
+   * BORDAS E INPUTS
+   * ======================================== */
+
+  /* Bordas - cinza azulado médio */
+  --border: 220 20% 22%;
+  /* Fundo de inputs */
+  --input: 220 26% 12%;
+  /* Ring de foco - Brand Teal */
+  --ring: 177 100% 33%;
+
+  /* ========================================
+   * BORDER RADIUS
+   * ======================================== */
+
+  --radius: 0.75rem;
+
+  /* ========================================
+   * GRADIENTES
+   * Usando Brand Teal → Brand Blue (vibrantes)
+   * ======================================== */
+
+  /* Gradiente principal (botões, badges) - Teal para Blue */
+  --gradient-start: 177 100% 33%;
+  --gradient-end: 204 100% 39%;
+
+  /* Gradiente de fundo (hero, sections) */
+  --gradient-bg-start: 220 47% 4%;
+  --gradient-bg-end: 220 47% 8%;
+
+  /* Gradiente de cards destacados */
+  --gradient-card-start: 220 47% 6%;
+  --gradient-card-end: 220 47% 10%;
+
+  /* ========================================
+   * SOMBRAS
+   * ======================================== */
+
+  /* Cor do glow - Brand Teal */
+  --shadow-glow-color: 177 100% 33%;
+  /* Sombra de cards */
+  --shadow-card: 0 25px 50px -12px hsl(0 0% 0% / 0.6);
+}

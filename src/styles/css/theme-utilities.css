@@ -1,0 +1,59 @@
+/**
+ * Utilitários CSS com suporte a temas.
+ * Gradientes, sombras e outros efeitos que se adaptam ao tema.
+ */
+@layer utilities {
+  /* Gradientes - Usam variáveis CSS para adaptação ao tema */
+  .gradient-primary {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--gradient-start)) 0%,
+      hsl(var(--gradient-end)) 100%
+    );
+  }
+
+  .gradient-background {
+    background: radial-gradient(
+      ellipse at top,
+      hsl(var(--gradient-bg-start)) 0%,
+      hsl(var(--gradient-bg-end)) 100%
+    );
+  }
+
+  .gradient-card {
+    background: linear-gradient(
+      145deg,
+      hsl(var(--gradient-card-start) / 0.8) 0%,
+      hsl(var(--gradient-card-end) / 0.9) 100%
+    );
+  }
+
+  /* Glassmorphism */
+  .glass {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  /* Sombras customizadas - Usam variáveis CSS para adaptação ao tema */
+  .shadow-glow {
+    box-shadow: 0 0 40px hsl(var(--shadow-glow-color) / 0.15);
+  }
+
+  .shadow-glow-intense {
+    box-shadow: 0 0 60px hsl(var(--shadow-glow-color) / 0.25);
+  }
+
+  /* Sombra de card usa variável CSS para adaptar ao tema */
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Delay de animação */
+  .animation-delay-1000 {
+    animation-delay: 1000ms;
+  }
+
+  .animation-delay-2000 {
+    animation-delay: 2000ms;
+  }
+}
