@@ -1,6 +1,6 @@
-# Workflow de deploy automatico do Frontend Backoffice para Digital Ocean Droplet
+# Workflow de deploy automatico do Frontend App para Digital Ocean Droplet
 # Dispara automaticamente ao dar push na branch main
-name: Deploy Frontend Backoffice
+name: Deploy Frontend App
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
           ssh-keyscan -H ${{ secrets.DROPLET_HOST }} >> ~/.ssh/known_hosts
 
       # Sincroniza o codigo do frontend para o Droplet via rsync
-      - name: Sincronizar frontend-backoffice para o Droplet
+      - name: Sincronizar frontend-app para o Droplet
         run: |
           rsync -avz --delete \
             --exclude '.git' \
@@ -39,7 +39,7 @@ jobs:
             --exclude 'dist' \
             --exclude '.env.local' \
             --exclude '*.log' \
-            ./ ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }}:/var/www/base/frontend-backoffice-app/
+            ./ ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }}:/var/www/base/frontend-app/
 
       # Executa rebuild apenas do container frontend
       - name: Rebuild e restart do frontend
@@ -48,18 +48,18 @@ jobs:
             cd /var/www/base
             
             echo "=== Parando container do frontend ==="
-            docker-compose stop frontend-backoffice
+            docker-compose stop frontend-app
             
             echo "=== Removendo container e imagem antiga ==="
-            docker-compose rm -f frontend-backoffice
-            docker rmi $(docker images -q 'base-frontend-backoffice*' 2>/dev/null) 2>/dev/null || true
-            docker rmi $(docker images -q 'base_frontend-backoffice*' 2>/dev/null) 2>/dev/null || true
+            docker-compose rm -f frontend-app
+            docker rmi $(docker images -q 'base-frontend-app*' 2>/dev/null) 2>/dev/null || true
+            docker rmi $(docker images -q 'base_frontend-app*' 2>/dev/null) 2>/dev/null || true
             
             echo "=== Rebuildando container do frontend SEM CACHE ==="
-            docker-compose build --no-cache frontend-backoffice
+            docker-compose build --no-cache frontend-app
             
             echo "=== Subindo container do frontend ==="
-            docker-compose up -d frontend-backoffice
+            docker-compose up -d frontend-app
             
             echo "=== Limpando imagens nao utilizadas ==="
             docker image prune -f
