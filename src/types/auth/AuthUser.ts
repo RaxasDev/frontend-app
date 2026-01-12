@@ -17,4 +17,8 @@ export interface AuthUser {
   isDeveloper: boolean;
   /** ID do customer associado (apenas para UserType = Customer) */
   customerId?: string;
+  /** Lista de permissões do usuário */
+  permissions: string[];
+  /** URL da foto de perfil */
+  photoUrl?: string;
 }

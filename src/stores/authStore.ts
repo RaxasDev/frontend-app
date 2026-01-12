@@ -93,6 +93,13 @@ interface AuthActions {
    * @param tenant - Tenant a ser adicionado
    */
   addTenant: (tenant: AuthTenant) => void;
+
+  /**
+   * Atualiza dados parciais do usuário.
+   * Útil para atualizar nome, email ou foto após edição do perfil.
+   * @param userData - Dados parciais do usuário
+   */
+  updateUser: (userData: Partial<AuthUser>) => void;
 }
 
 /**
@@ -234,6 +241,18 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         if (!exists) {
           set({ tenants: [...state.tenants, tenant] });
         }
+      },
+
+      updateUser: userData => {
+        const state = get();
+        if (!state.user) return;
+
+        set({
+          user: {
+            ...state.user,
+            ...userData,
+          },
+        });
       },
     }),
     {

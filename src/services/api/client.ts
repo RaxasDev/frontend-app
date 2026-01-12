@@ -10,6 +10,12 @@ import { getGlobalToast } from '@/components/ui/ToastProvider';
 import type { ApiError, AuthResponse } from '@/types';
 
 /**
+ * Identificador do tipo de cliente para separação de cookies.
+ * App usa cookies com prefixo 'app_'.
+ */
+const CLIENT_TYPE = 'app';
+
+/**
  * Instância do Axios configurada para a API do backend.
  * Configurada com withCredentials para enviar cookies HTTP-Only.
  */
@@ -18,6 +24,7 @@ const apiClient: AxiosInstance = axios.create({
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
+    'X-Client-Type': CLIENT_TYPE,
   },
   withCredentials: true,
 });
@@ -258,7 +265,12 @@ apiClient.interceptors.response.use(
       const response = await axios.post<AuthResponse>(
         `${APP_CONFIG.API_BASE_URL}/Auth/refresh`,
         { tenantId: selectedTenantId },
-        { withCredentials: true }
+        {
+          withCredentials: true,
+          headers: {
+            'X-Client-Type': CLIENT_TYPE,
+          },
+        }
       );
 
       const { expiresIn, user, tenants } = response.data;

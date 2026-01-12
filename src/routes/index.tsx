@@ -16,6 +16,9 @@ const NfePage = lazy(() => import('@/pages/nfe/NfePage'));
 // Módulo de Documentos
 const DocumentsPage = lazy(() => import('@/pages/documents/DocumentsPage'));
 
+// Módulo de Perfil
+const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage'));
+
 /**
  * Wrapper para componentes com lazy loading.
  * Exibe PageLoader enquanto o chunk está sendo carregado.
@@ -74,6 +77,11 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.DOCUMENTS,
         element: withSuspense(DocumentsPage),
+      },
+      // Rota de Perfil
+      {
+        path: ROUTES.PROFILE,
+        element: withSuspense(ProfilePage),
       },
     ],
   },

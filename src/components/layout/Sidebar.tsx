@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Home,
   ChevronLeft,
@@ -10,7 +10,7 @@ import {
   Sun,
   Moon,
   ChevronDown,
-  Settings,
+  User,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/utils';
@@ -25,6 +25,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Avatar,
 } from '@/components/ui';
 
 /**
@@ -97,6 +98,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { user, clearAuth } = useAuthStore();
   const { isDark, setTheme } = useTheme();
+  const navigate = useNavigate();
 
   const collapsed = controlledCollapsed ?? internalCollapsed;
   const setCollapsed = onCollapsedChange ?? setInternalCollapsed;
@@ -213,9 +215,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
               title={collapsed ? user?.name : undefined}
             >
-              <div className="sidebar-user-avatar">
-                {user?.name?.charAt(0).toUpperCase() || 'U'}
-              </div>
+              <Avatar
+                variant="rounded"
+                size="sm"
+                src={user?.photoUrl}
+                alt={user?.name || 'Usuário'}
+                initials={user?.name?.charAt(0).toUpperCase()}
+              />
               {!collapsed && (
                 <>
                   <div className="sidebar-user-info flex-1 text-left">
@@ -236,6 +242,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem
+              onClick={() => navigate(ROUTES.PROFILE)}
+              className="cursor-pointer"
+            >
+              <User className="w-4 h-4 mr-2" />
+              Perfil
+            </DropdownMenuItem>
+            <DropdownMenuItem
               onClick={() => isDark ? setTheme('light') : setTheme('dark')}
               className="cursor-pointer"
             >
@@ -250,10 +263,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   Tema Escuro
                 </>
               )}
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled className="cursor-not-allowed">
-              <Settings className="w-4 h-4 mr-2" />
-              Configurações
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
