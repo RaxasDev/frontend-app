@@ -8,6 +8,9 @@ import {
   Download,
   ChevronRight,
   AlertTriangle,
+  LayoutList,
+  LayoutGrid,
+  MoreHorizontal,
 } from 'lucide-react';
 import { PageContainer } from '@/components/layout';
 import {
@@ -22,6 +25,10 @@ import {
   DialogFooter,
   Input,
   Label,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
 } from '@/components/ui';
 import { documentsService } from '@/services/documents';
 import { useAuthStore } from '@/stores';
@@ -98,6 +105,9 @@ const DocumentsPage: React.FC = () => {
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Estado de visualizacao
+  const [viewMode, setViewMode] = useState<'list' | 'table'>('list');
 
   const currentFolderId = searchParams.get('folderId') || undefined;
   // Customer sempre vê apenas seus próprios documentos
@@ -277,26 +287,49 @@ const DocumentsPage: React.FC = () => {
       }
     >
       <div className="space-y-6">
-        {/* Breadcrumb */}
-        {content?.breadcrumb && content.breadcrumb.length > 0 && (
-          <nav className="flex items-center gap-1 text-sm">
-            {content.breadcrumb.map((item, index) => (
-              <div key={item.id || 'root'} className="flex items-center gap-1">
-                {index > 0 && <ChevronRight className="w-4 h-4 text-muted-foreground" />}
-                <button
-                  onClick={() => handleNavigateToFolder(item.id ?? undefined)}
-                  className={`hover:text-primary transition-colors ${
-                    index === content.breadcrumb.length - 1
-                      ? 'font-medium text-foreground'
-                      : 'text-muted-foreground'
-                  }`}
-                >
-                  {item.name}
-                </button>
-              </div>
-            ))}
-          </nav>
-        )}
+        {/* Barra de ferramentas: Breadcrumb + Toggle de visualizacao */}
+        <div className="flex items-center justify-between gap-4">
+          {/* Breadcrumb */}
+          {content?.breadcrumb && content.breadcrumb.length > 0 && (
+            <nav className="flex items-center gap-1 text-sm flex-1 min-w-0">
+              {content.breadcrumb.map((item, index) => (
+                <div key={item.id || 'root'} className="flex items-center gap-1">
+                  {index > 0 && <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
+                  <button
+                    onClick={() => handleNavigateToFolder(item.id ?? undefined)}
+                    className={`hover:text-primary transition-colors truncate ${
+                      index === content.breadcrumb.length - 1
+                        ? 'font-medium text-foreground'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
+                    {item.name}
+                  </button>
+                </div>
+              ))}
+            </nav>
+          )}
+
+          {/* Toggle de visualizacao */}
+          <div className="flex items-center gap-1 flex-shrink-0">
+            <Button
+              variant={viewMode === 'list' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('list')}
+              title="Visualizar como lista"
+            >
+              <LayoutList className="w-4 h-4" />
+            </Button>
+            <Button
+              variant={viewMode === 'table' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('table')}
+              title="Visualizar como tabela"
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
 
         {/* Erro */}
         {error && (
@@ -314,10 +347,11 @@ const DocumentsPage: React.FC = () => {
                 <FolderOpen className="w-12 h-12 text-muted-foreground mb-4" />
                 <h3 className="text-lg font-medium mb-2">Pasta vazia</h3>
                 <p className="text-muted-foreground mb-4">
-                  Clique em "Nova Pasta" ou "Upload" para adicionar conteúdo
+                  Clique em "Enviar Arquivo" para adicionar conteúdo
                 </p>
               </div>
-            ) : (
+            ) : viewMode === 'list' ? (
+              /* Visualizacao em Lista */
               <div className="space-y-2">
                 {/* Pastas */}
                 {content?.folders.map((folder) => (
@@ -338,13 +372,22 @@ const DocumentsPage: React.FC = () => {
                       </div>
                     </button>
                     {folder.canDelete && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleOpenDeleteDialog('folder', folder)}
-                      >
-                        <Trash2 className="w-4 h-4 text-destructive" />
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm">
+                            <MoreHorizontal className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => handleOpenDeleteDialog('folder', folder)}
+                            className="text-destructive focus:text-destructive"
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Excluir
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     )}
                   </div>
                 ))}
@@ -364,26 +407,122 @@ const DocumentsPage: React.FC = () => {
                         </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDownload(doc)}
-                      >
-                        <Download className="w-4 h-4" />
-                      </Button>
-                      {doc.canDelete && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleOpenDeleteDialog('document', doc)}
-                        >
-                          <Trash2 className="w-4 h-4 text-destructive" />
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          <MoreHorizontal className="w-4 h-4" />
                         </Button>
-                      )}
-                    </div>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleDownload(doc)}>
+                          <Download className="w-4 h-4 mr-2" />
+                          Download
+                        </DropdownMenuItem>
+                        {doc.canDelete && (
+                          <DropdownMenuItem
+                            onClick={() => handleOpenDeleteDialog('document', doc)}
+                            className="text-destructive focus:text-destructive"
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Excluir
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 ))}
+              </div>
+            ) : (
+              /* Visualizacao em Tabela */
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">Nome</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">Tipo</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">Tamanho</th>
+                      <th className="text-right py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">Acoes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {/* Pastas na tabela */}
+                    {content?.folders.map((folder) => (
+                      <tr key={folder.id} className="border-b border-border hover:bg-muted/50 transition-colors">
+                        <td className="py-3 px-4">
+                          <button
+                            onClick={() => handleNavigateToFolder(folder.id)}
+                            className="flex items-center gap-2 hover:text-primary"
+                          >
+                            <FolderOpen className="w-4 h-4 text-primary" />
+                            <span className="font-medium">{folder.name}</span>
+                          </button>
+                        </td>
+                        <td className="py-3 px-4 text-sm text-muted-foreground">Pasta</td>
+                        <td className="py-3 px-4 text-sm text-muted-foreground">
+                          {folder.documentCount} arquivos
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          {folder.canDelete && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm">
+                                  <MoreHorizontal className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                  onClick={() => handleOpenDeleteDialog('folder', folder)}
+                                  className="text-destructive focus:text-destructive"
+                                >
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Excluir
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+
+                    {/* Documentos na tabela */}
+                    {content?.documents.map((doc) => (
+                      <tr key={doc.id} className="border-b border-border hover:bg-muted/50 transition-colors">
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-muted-foreground" />
+                            <span className="font-medium">{doc.originalFileName}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-sm text-muted-foreground">{doc.contentType}</td>
+                        <td className="py-3 px-4 text-sm text-muted-foreground">{doc.sizeFormatted}</td>
+                        <td className="py-3 px-4 text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm">
+                                <MoreHorizontal className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleDownload(doc)}>
+                                <Download className="w-4 h-4 mr-2" />
+                                Download
+                              </DropdownMenuItem>
+                              {doc.canDelete && (
+                                <DropdownMenuItem
+                                  onClick={() => handleOpenDeleteDialog('document', doc)}
+                                  className="text-destructive focus:text-destructive"
+                                >
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Excluir
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </CardContent>

@@ -50,10 +50,11 @@ export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in"
+      className="fixed top-0 left-0 right-0 bottom-0 z-[9999] w-screen h-screen flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in"
       onClick={handleOverlayClick}
       aria-modal="true"
       role="dialog"
+      style={{ position: 'fixed', margin: 0, padding: 0 }}
     >
       {children}
     </div>
