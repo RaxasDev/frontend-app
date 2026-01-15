@@ -41,7 +41,7 @@ const LoginPage: React.FC = () => {
 
   /**
    * Manipula o envio do formulário de login.
-   * Apenas usuários do tipo Collaborator podem acessar este portal.
+   * Apenas usuários do tipo Customer podem acessar este portal.
    * @param data - Dados validados do formulário
    */
   const onSubmit = async (data: LoginFormData): Promise<void> => {
@@ -54,9 +54,9 @@ const LoginPage: React.FC = () => {
         tenantId: null,
       });
 
-      // Verifica se o usuário é Collaborator
-      // Apenas Collaborators podem acessar o portal do cliente
-      if (response.user.userType !== UserType.Collaborator) {
+      // Verifica se o usuário é Customer
+      // Apenas Customers podem acessar o portal do cliente
+      if (response.user.userType !== UserType.Customer) {
         // Faz logout para limpar os cookies
         try {
           await authService.logout();
@@ -66,7 +66,7 @@ const LoginPage: React.FC = () => {
 
         toast.error({
           title: 'Acesso negado',
-          description: 'Este portal é exclusivo para colaboradores. Use o backoffice para acessar.',
+          description: 'Este portal é exclusivo para clientes. Administradores devem acessar o Backoffice.',
         });
         return;
       }

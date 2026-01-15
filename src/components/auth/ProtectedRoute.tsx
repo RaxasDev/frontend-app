@@ -76,9 +76,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return <Navigate to={redirectTo} state={{ from: location }} replace />;
   }
 
-  // Verifica se o usuario e Collaborator (unico tipo permitido neste portal)
-  if (!redirectIfAuthenticated && isAuthenticated && user?.userType !== UserType.Collaborator) {
-    // Limpa a autenticacao e redireciona para login
+  // Verifica se o usuario é Customer (único tipo permitido neste portal)
+  if (!redirectIfAuthenticated && isAuthenticated && user?.userType !== UserType.Customer) {
+    // Limpa a autenticação e redireciona para login
     clearAuth();
     return <Navigate to={ROUTES.LOGIN} replace />;
   }
