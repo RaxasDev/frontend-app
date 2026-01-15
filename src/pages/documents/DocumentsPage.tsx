@@ -106,7 +106,7 @@ const DocumentsPage: React.FC = () => {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Estado de visualizacao
+  // Estado de visualização
   const [viewMode, setViewMode] = useState<'list' | 'table'>('list');
 
   const currentFolderId = searchParams.get('folderId') || undefined;
@@ -287,7 +287,7 @@ const DocumentsPage: React.FC = () => {
       }
     >
       <div className="space-y-6">
-        {/* Barra de ferramentas: Breadcrumb + Toggle de visualizacao */}
+        {/* Barra de ferramentas: Breadcrumb + Toggle de visualização */}
         <div className="flex items-center justify-between gap-4">
           {/* Breadcrumb */}
           {content?.breadcrumb && content.breadcrumb.length > 0 && (
@@ -310,7 +310,7 @@ const DocumentsPage: React.FC = () => {
             </nav>
           )}
 
-          {/* Toggle de visualizacao */}
+          {/* Toggle de visualização */}
           <div className="flex items-center gap-1 flex-shrink-0">
             <Button
               variant={viewMode === 'list' ? 'default' : 'ghost'}
@@ -351,7 +351,7 @@ const DocumentsPage: React.FC = () => {
                 </p>
               </div>
             ) : viewMode === 'list' ? (
-              /* Visualizacao em Lista */
+              /* Visualização em Lista */
               <div className="space-y-2">
                 {/* Pastas */}
                 {content?.folders.map((folder) => (
@@ -433,7 +433,7 @@ const DocumentsPage: React.FC = () => {
                 ))}
               </div>
             ) : (
-              /* Visualizacao em Tabela */
+              /* Visualização em Tabela */
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
@@ -441,7 +441,7 @@ const DocumentsPage: React.FC = () => {
                       <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">Nome</th>
                       <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">Tipo</th>
                       <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">Tamanho</th>
-                      <th className="text-right py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">Acoes</th>
+                      <th className="text-right py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">Ações</th>
                     </tr>
                   </thead>
                   <tbody>

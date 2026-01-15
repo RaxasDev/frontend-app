@@ -8,23 +8,23 @@ import { NotificationBell } from '@/components/ui/NotificationBell';
  * Props do componente Header.
  */
 export interface HeaderProps {
-  /** Titulo da pagina atual */
+  /** Título da página atual */
   title?: string;
-  /** Subtitulo ou descricao */
+  /** Subtítulo ou descrição */
   subtitle?: string;
-  /** Callback ao clicar no botao de menu (mobile) */
+  /** Callback ao clicar no botão de menu (mobile) */
   onMenuClick?: () => void;
-  /** Se deve mostrar o botao de menu */
+  /** Se deve mostrar o botão de menu */
   showMenuButton?: boolean;
-  /** Acoes extras para o header (botoes, etc.) */
+  /** Ações extras para o header (botões, etc.) */
   actions?: React.ReactNode;
   /** Classes CSS adicionais */
   className?: string;
 }
 
 /**
- * Componente de cabecalho do layout principal.
- * Exibe titulo da pagina, busca e acoes.
+ * Componente de cabeçalho do layout principal.
+ * Exibe título da página, busca e ações.
  * @param props - Propriedades do componente
  * @returns Componente React do header
  */
@@ -72,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <header className={cn('header', className)}>
         <div className="header-left">
-          {/* Botao de Menu (Mobile) */}
+          {/* Botão de Menu (Mobile) */}
           {showMenuButton && (
             <button
               type="button"
@@ -84,7 +84,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Titulo */}
+          {/* Título */}
           {title && (
             <div className="header-title-container">
               <h1 className="header-title">{title}</h1>
@@ -106,15 +106,15 @@ export const Header: React.FC<HeaderProps> = ({
             <kbd className="header-search-button-kbd">Ctrl K</kbd>
           </button>
 
-          {/* Notificacoes */}
+          {/* Notificações */}
           <NotificationBell />
 
-          {/* Acoes customizadas */}
+          {/* Ações customizadas */}
           {actions}
         </div>
       </header>
 
-      {/* Command Palette Modal - usa itens padrao internos */}
+      {/* Command Palette Modal - usa itens padrão internos */}
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={closeCommandPalette}

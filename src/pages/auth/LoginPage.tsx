@@ -12,6 +12,7 @@ import { ROUTES } from '@/config/routes';
 import { loginSchema, type LoginFormData } from '@/schemas';
 import type { AxiosError } from 'axios';
 import type { ApiError } from '@/types';
+import { UserType } from '@/types';
 
 /**
  * Página de login da aplicação.
@@ -40,6 +41,7 @@ const LoginPage: React.FC = () => {
 
   /**
    * Manipula o envio do formulário de login.
+   * Apenas usuários do tipo Collaborator podem acessar este portal.
    * @param data - Dados validados do formulário
    */
   const onSubmit = async (data: LoginFormData): Promise<void> => {
@@ -51,6 +53,23 @@ const LoginPage: React.FC = () => {
         password: data.password,
         tenantId: null,
       });
+
+      // Verifica se o usuário é Collaborator
+      // Apenas Collaborators podem acessar o portal do cliente
+      if (response.user.userType !== UserType.Collaborator) {
+        // Faz logout para limpar os cookies
+        try {
+          await authService.logout();
+        } catch {
+          // Ignora erro de logout
+        }
+
+        toast.error({
+          title: 'Acesso negado',
+          description: 'Este portal é exclusivo para colaboradores. Use o backoffice para acessar.',
+        });
+        return;
+      }
 
       // Salva os dados de autenticação no store
       // Nota: Tokens são gerenciados via cookies HTTP-Only no servidor

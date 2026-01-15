@@ -15,7 +15,7 @@ import { ROUTES } from '@/config/routes';
 import { useAuthStore } from '@/stores';
 
 /**
- * Tipo de acao do comando.
+ * Tipo de ação do comando.
  */
 type CommandAction = 'navigate' | 'action';
 
@@ -23,23 +23,23 @@ type CommandAction = 'navigate' | 'action';
  * Interface para item de comando/menu.
  */
 export interface CommandItem {
-  /** Identificador unico */
+  /** Identificador único */
   id: string;
-  /** Rotulo exibido */
+  /** Rótulo exibido */
   label: string;
-  /** Caminho da rota (para navegacao) */
+  /** Caminho da rota (para navegação) */
   path?: string;
-  /** Funcao a executar (para acoes) */
+  /** Função a executar (para ações) */
   action?: () => void;
-  /** Tipo de acao */
+  /** Tipo de ação */
   type: CommandAction;
-  /** Icone do item */
+  /** Ícone do item */
   icon: LucideIcon;
   /** Palavras-chave para busca */
   keywords?: string[];
   /** Grupo do item */
   group?: string;
-  /** Se o item esta desabilitado */
+  /** Se o item está desabilitado */
   disabled?: boolean;
 }
 
@@ -47,7 +47,7 @@ export interface CommandItem {
  * Props do componente CommandPalette.
  */
 export interface CommandPaletteProps {
-  /** Se o modal esta aberto */
+  /** Se o modal está aberto */
   isOpen: boolean;
   /** Callback para fechar o modal */
   onClose: () => void;
@@ -61,11 +61,11 @@ export interface CommandPaletteProps {
 
 /**
  * Cria os itens de comando para o portal do cliente.
- * @param logout - Funcao de logout
+ * @param logout - Função de logout
  * @returns Lista de itens de comando
  */
 const createDefaultItems = (logout: () => void): CommandItem[] => [
-  // === MENU (Navegacao) ===
+  // === MENU (Navegação) ===
   {
     id: 'home',
     label: 'Home',
@@ -117,13 +117,13 @@ const createDefaultItems = (logout: () => void): CommandItem[] => [
 ];
 
 /**
- * Ordem dos grupos para exibicao.
+ * Ordem dos grupos para exibição.
  */
 const GROUP_ORDER = ['Menu', 'Sistema'];
 
 /**
  * Componente de paleta de comandos (Command Palette).
- * Modal de busca rapida para navegacao entre menus e execucao de acoes.
+ * Modal de busca rápida para navegação entre menus e execução de ações.
  * Ativado com Ctrl+K ou clicando no campo de busca.
  * @param props - Propriedades do componente
  * @returns Componente React do modal de busca
@@ -143,7 +143,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const { clearAuth } = useAuthStore();
 
   /**
-   * Funcao de logout.
+   * Função de logout.
    */
   const handleLogout = useCallback(() => {
     clearAuth();
@@ -151,7 +151,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   }, [clearAuth, navigate]);
 
   /**
-   * Itens padrao com acoes configuradas.
+   * Itens padrão com ações configuradas.
    */
   const defaultItems = useMemo(
     () => createDefaultItems(handleLogout),
@@ -159,7 +159,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   );
 
   /**
-   * Itens a serem usados (customizados ou padrao).
+   * Itens a serem usados (customizados ou padrão).
    */
   const commandItems = items ?? defaultItems;
 
@@ -217,7 +217,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   }, [filteredItems]);
 
   /**
-   * Lista plana de itens para navegacao por teclado.
+   * Lista plana de itens para navegação por teclado.
    */
   const flatItems = useMemo(() => {
     return Object.values(groupedItems).flat();
@@ -235,7 +235,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   }, [isOpen]);
 
   /**
-   * Garante que o indice selecionado esta dentro dos limites.
+   * Garante que o índice selecionado está dentro dos limites.
    */
   useEffect(() => {
     if (selectedIndex >= flatItems.length) {
@@ -244,7 +244,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   }, [flatItems.length, selectedIndex]);
 
   /**
-   * Rola o item selecionado para a visao.
+   * Rola o item selecionado para a visão.
    */
   useEffect(() => {
     const selectedElement = listRef.current?.querySelector(
@@ -254,7 +254,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   }, [selectedIndex]);
 
   /**
-   * Executa a acao do item selecionado.
+   * Executa a ação do item selecionado.
    */
   const handleSelect = useCallback(
     (item: CommandItem) => {

@@ -1,12 +1,12 @@
 import type { CompanySize, BranchType, SecondaryActivity, Partner } from './CompanyInfo';
 
 /**
- * Interface para endereco retornado pela consulta CNPJ.
+ * Interface para endereço retornado pela consulta CNPJ.
  */
 export interface CnpjAddress {
   /** Rua/Logradouro */
   street: string;
-  /** Numero */
+  /** Número */
   number: string | null;
   /** Complemento */
   complement: string | null;
@@ -18,18 +18,18 @@ export interface CnpjAddress {
   city: string;
   /** Estado (UF) */
   state: string;
-  /** Pais */
+  /** País */
   country: string;
 }
 
 /**
  * Interface para resposta da consulta CNPJ.
- * Dados retornados pela Brasil API ja traduzidos.
+ * Dados retornados pela Brasil API já traduzidos.
  */
 export interface CnpjInfo {
   /** CNPJ consultado */
   cnpj: string;
-  /** Razao social da empresa */
+  /** Razão social da empresa */
   legalName: string;
   /** Nome fantasia da empresa */
   tradeName: string | null;
@@ -41,24 +41,24 @@ export interface CnpjInfo {
   size: CompanySize;
   /** Tipo de estabelecimento (Matriz ou Filial) */
   branchType: BranchType;
-  /** Codigo CNAE principal */
+  /** Código CNAE principal */
   mainActivityCode: number;
-  /** Descricao do CNAE principal */
+  /** Descrição do CNAE principal */
   mainActivityDescription: string;
-  /** Natureza juridica */
+  /** Natureza jurídica */
   legalNature: string;
-  /** Data de inicio das atividades (ISO string) */
+  /** Data de início das atividades (ISO string) */
   activityStartDate: string | null;
   /** Capital social */
   shareCapital: number;
-  /** CNAEs secundarios */
+  /** CNAEs secundários */
   secondaryActivities: SecondaryActivity[];
   /** Sócios e administradores (QSA) */
   partners: Partner[];
-  /** Situacao cadastral (ativa, inativa, etc) */
+  /** Situação cadastral (ativa, inativa, etc) */
   registrationStatus: string;
-  /** Indica se a empresa esta ativa */
+  /** Indica se a empresa está ativa */
   isActive: boolean;
-  /** Dados de endereco */
+  /** Dados de endereço */
   address: CnpjAddress;
 }

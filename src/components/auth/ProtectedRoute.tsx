@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores';
 import { ROUTES } from '@/config/routes';
 import { LoadingSpinner } from '@/components/ui';
+import { UserType } from '@/types';
 
 /**
  * Props do componente ProtectedRoute.
@@ -38,6 +39,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     isRefreshing, 
     isLoading,
     setIsLoading,
+    user,
+    clearAuth,
   } = useAuthStore();
 
   // Efeito para marcar que o carregamento inicial terminou
@@ -71,6 +74,13 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (!redirectIfAuthenticated && !isAuthenticated) {
     // Salva a localização atual para redirecionar após login
     return <Navigate to={redirectTo} state={{ from: location }} replace />;
+  }
+
+  // Verifica se o usuario e Collaborator (unico tipo permitido neste portal)
+  if (!redirectIfAuthenticated && isAuthenticated && user?.userType !== UserType.Collaborator) {
+    // Limpa a autenticacao e redireciona para login
+    clearAuth();
+    return <Navigate to={ROUTES.LOGIN} replace />;
   }
 
   return <>{children}</>;

@@ -6,27 +6,27 @@ import { cn } from '@/utils';
  * Props do componente CollapsibleSection.
  */
 interface CollapsibleSectionProps {
-  /** Titulo da secao */
+  /** Título da seção */
   title: string;
-  /** Icone opcional a ser exibido antes do titulo */
+  /** Ícone opcional a ser exibido antes do título */
   icon?: LucideIcon;
   /** Contador de itens (ex: "(3)") */
   itemCount?: number;
-  /** Se a secao inicia expandida */
+  /** Se a seção inicia expandida */
   defaultExpanded?: boolean;
-  /** Conteudo da secao */
+  /** Conteúdo da seção */
   children: ReactNode;
   /** Classes CSS adicionais para o container */
   className?: string;
-  /** Classes CSS adicionais para o conteudo */
+  /** Classes CSS adicionais para o conteúdo */
   contentClassName?: string;
   /** Variante de estilo */
   variant?: 'default' | 'card';
 }
 
 /**
- * Componente de secao expansivel/retrail.
- * Permite exibir conteudo que pode ser expandido ou retraido pelo usuario.
+ * Componente de seção expansível/retrátil.
+ * Permite exibir conteúdo que pode ser expandido ou retraído pelo usuário.
  *
  * @example
  * ```tsx
@@ -53,7 +53,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
 
   /**
-   * Alterna o estado de expansao da secao.
+   * Alterna o estado de expansão da seção.
    */
   const toggleExpanded = useCallback(() => {
     setIsExpanded((prev) => !prev);

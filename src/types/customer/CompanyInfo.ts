@@ -2,13 +2,13 @@
  * Enum de porte da empresa.
  */
 export enum CompanySize {
-  /** Nao informado */
+  /** Não informado */
   NotInformed = 0,
   /** Microempresa */
   Micro = 1,
   /** Pequeno porte */
   Small = 2,
-  /** Demais (medio/grande) */
+  /** Demais (médio/grande) */
   Other = 3,
 }
 
@@ -35,12 +35,12 @@ export enum PartnerType {
 }
 
 /**
- * Interface para atividade secundaria (CNAE).
+ * Interface para atividade secundária (CNAE).
  */
 export interface SecondaryActivity {
-  /** Codigo CNAE */
+  /** Código CNAE */
   code: number;
-  /** Descricao da atividade */
+  /** Descrição da atividade */
   description: string;
 }
 
@@ -71,10 +71,10 @@ export interface Partner {
 }
 
 /**
- * Interface para informacoes da empresa (PJ).
+ * Interface para informações da empresa (PJ).
  */
 export interface CompanyInfo {
-  /** Identificador unico */
+  /** Identificador único */
   id: string;
   /** Nome fantasia da empresa */
   tradeName: string | null;
@@ -82,24 +82,24 @@ export interface CompanyInfo {
   size: CompanySize;
   /** Tipo de estabelecimento (Matriz ou Filial) */
   branchType: BranchType;
-  /** Codigo CNAE principal */
+  /** Código CNAE principal */
   mainActivityCode: number;
-  /** Descricao do CNAE principal */
+  /** Descrição do CNAE principal */
   mainActivityDescription: string;
-  /** Natureza juridica */
+  /** Natureza jurídica */
   legalNature: string;
-  /** Data de inicio das atividades (ISO string) */
+  /** Data de início das atividades (ISO string) */
   activityStartDate: string | null;
   /** Capital social */
   shareCapital: number;
-  /** CNAEs secundarios */
+  /** CNAEs secundários */
   secondaryActivities: SecondaryActivity[];
   /** Sócios e administradores (QSA) */
   partners: Partner[];
 }
 
 /**
- * Request para criar informacoes da empresa.
+ * Request para criar informações da empresa.
  */
 export interface CreateCompanyInfoRequest {
   /** Nome fantasia da empresa */
@@ -108,23 +108,23 @@ export interface CreateCompanyInfoRequest {
   size: CompanySize;
   /** Tipo de estabelecimento */
   branchType: BranchType;
-  /** Codigo CNAE principal */
+  /** Código CNAE principal */
   mainActivityCode: number;
-  /** Descricao do CNAE principal */
+  /** Descrição do CNAE principal */
   mainActivityDescription: string;
-  /** Natureza juridica */
+  /** Natureza jurídica */
   legalNature: string;
-  /** Data de inicio das atividades */
+  /** Data de início das atividades */
   activityStartDate?: string;
   /** Capital social */
   shareCapital: number;
-  /** CNAEs secundarios */
+  /** CNAEs secundários */
   secondaryActivities?: SecondaryActivity[];
   /** Sócios e administradores (QSA) */
   partners?: Partner[];
 }
 
 /**
- * Request para atualizar informacoes da empresa.
+ * Request para atualizar informações da empresa.
  */
 export interface UpdateCompanyInfoRequest extends CreateCompanyInfoRequest {}
