@@ -41,3 +41,6 @@ export * from './notification';
 
 // Tipos de documento
 export * from './document';
+
+// Tipos de UI (modal, form, etc)
+export * from './ui';

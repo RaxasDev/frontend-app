@@ -14,7 +14,7 @@ const HomePage = lazy(() => import('@/pages/home/HomePage'));
 const NfePage = lazy(() => import('@/pages/nfe/NfePage'));
 
 // Módulo de Documentos
-const DocumentsPage = lazy(() => import('@/pages/documents/DocumentsPage'));
+const DocumentsPage = lazy(() => import('@/pages/documents'));
 
 // Módulo de Perfil
 const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage'));
