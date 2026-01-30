@@ -30,6 +30,20 @@ jobs:
           mkdir -p ~/.ssh
           ssh-keyscan -H ${{ secrets.DROPLET_HOST }} >> ~/.ssh/known_hosts
 
+      # Verifica se o diretorio existe, se nao clona o repositorio
+      - name: Verificar e clonar repositorio se necessario
+        run: |
+          ssh ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }} << 'EOF'
+            if [ ! -d "/var/www/base/frontend-app" ]; then
+              echo "=== Diretorio frontend-app nao existe. Clonando repositorio... ==="
+              cd /var/www/base
+              git clone ${{ secrets.MAIN_REPO_URL }} frontend-app
+              echo "=== Repositorio clonado com sucesso ==="
+            else
+              echo "=== Diretorio frontend-app ja existe. Atualizando via rsync... ==="
+            fi
+          EOF
+
       # Sincroniza o codigo do frontend para o Droplet via rsync
       - name: Sincronizar frontend-app para o Droplet
         run: |
