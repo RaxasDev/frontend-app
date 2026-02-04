@@ -1,86 +1,47 @@
-# Workflow de deploy automatico do Frontend App para Digital Ocean Droplet
-# Dispara automaticamente ao dar push na branch main
+# Workflow de deploy do Frontend App (Customer Portal) para Cloudflare Pages
 name: Deploy Frontend App
 
 on:
   push:
     branches: ["main"]
 
-  # Permite rodar manualmente via GitHub Actions UI
   workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
 
     steps:
-      # Checkout do codigo do repositorio
       - name: Checkout do codigo
         uses: actions/checkout@v4
 
-      # Configura o agente SSH com a chave privada
-      - name: Configurar SSH
-        uses: webfactory/ssh-agent@v0.9.0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          ssh-private-key: ${{ secrets.DROPLET_SSH_KEY }}
+          node-version: '20'
 
-      # Adiciona o host do Droplet aos known_hosts para evitar prompt interativo
-      - name: Adicionar Droplet aos known_hosts
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -H ${{ secrets.DROPLET_HOST }} >> ~/.ssh/known_hosts
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9
 
-      # Verifica se o diretorio existe, se nao clona o repositorio
-      - name: Verificar e clonar repositorio se necessario
-        run: |
-          ssh ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }} << 'EOF'
-            if [ ! -d "/var/www/base/frontend-app" ]; then
-              echo "=== Diretorio frontend-app nao existe. Clonando repositorio... ==="
-              cd /var/www/base
-              git clone ${{ secrets.MAIN_REPO_URL }} frontend-app
-              echo "=== Repositorio clonado com sucesso ==="
-            else
-              echo "=== Diretorio frontend-app ja existe. Atualizando via rsync... ==="
-            fi
-          EOF
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
 
-      # Sincroniza o codigo do frontend para o Droplet via rsync
-      - name: Sincronizar frontend-app para o Droplet
-        run: |
-          rsync -avz --delete \
-            --exclude '.git' \
-            --exclude 'node_modules' \
-            --exclude 'dist' \
-            --exclude '.env.local' \
-            --exclude '*.log' \
-            ./ ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }}:/var/www/base/frontend-app/
+      - name: Build
+        run: pnpm run build
+        env:
+          VITE_API_BASE_URL: https://api.lucasrachid-dev.com.br
 
-      # Executa rebuild apenas do container frontend
-      - name: Rebuild e restart do frontend
-        run: |
-          ssh ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }} << 'EOF'
-            cd /var/www/base
-            
-            echo "=== Parando container do frontend ==="
-            docker-compose stop frontend-app
-            
-            echo "=== Removendo container e imagem antiga ==="
-            docker-compose rm -f frontend-app
-            docker rmi $(docker images -q 'base-frontend-app*' 2>/dev/null) 2>/dev/null || true
-            docker rmi $(docker images -q 'base_frontend-app*' 2>/dev/null) 2>/dev/null || true
-            
-            echo "=== Rebuildando container do frontend SEM CACHE ==="
-            docker-compose build --no-cache frontend-app
-            
-            echo "=== Subindo container do frontend ==="
-            docker-compose up -d frontend-app
-            
-            echo "=== Limpando imagens nao utilizadas ==="
-            docker image prune -f
-            
-            echo "=== Status dos containers ==="
-            docker-compose ps
-          EOF
-
-      - name: Deploy do frontend concluido
-        run: echo "Deploy do frontend realizado com sucesso em $(date)"
+      - name: Deploy para Cloudflare Pages
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: app-lucasrachid
+          directory: dist
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          branch: main
