@@ -114,8 +114,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
 
         const hasNextPage = result.pageNumber < result.totalPages;
         setNotifications(result.data, hasNextPage);
-      } catch (error) {
-        console.error('[useNotifications] Erro ao carregar notificações:', error);
+      } catch {
       } finally {
         setIsLoading(false);
       }
@@ -140,8 +139,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
 
       const hasNextPage = result.pageNumber < result.totalPages;
       appendNotifications(result.data, hasNextPage);
-    } catch (error) {
-      console.error('[useNotifications] Erro ao carregar mais notificações:', error);
+    } catch {
     } finally {
       setIsLoading(false);
     }
@@ -154,8 +152,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
     try {
       const count = await notificationsService.getUnreadCount();
       setUnreadCount(count);
-    } catch (error) {
-      console.error('[useNotifications] Erro ao carregar contagem:', error);
+    } catch {
     }
   }, [setUnreadCount]);
 
@@ -175,7 +172,6 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
         await notificationsService.markAsRead(id);
         markAsReadStore(id);
       } catch (error) {
-        console.error('[useNotifications] Erro ao marcar como lida:', error);
         throw error;
       }
     },
@@ -190,7 +186,6 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
       await notificationsService.markAllAsRead();
       markAllAsReadStore();
     } catch (error) {
-      console.error('[useNotifications] Erro ao marcar todas como lidas:', error);
       throw error;
     }
   }, [markAllAsReadStore]);
@@ -204,7 +199,6 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
         await notificationsService.deleteNotification(id);
         removeNotificationStore(id);
       } catch (error) {
-        console.error('[useNotifications] Erro ao remover notificação:', error);
         throw error;
       }
     },
@@ -217,8 +211,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
   const connect = useCallback(async (): Promise<void> => {
     try {
       await signalRService.connect();
-    } catch (error) {
-      console.error('[useNotifications] Erro ao conectar SignalR:', error);
+    } catch {
     }
   }, []);
 

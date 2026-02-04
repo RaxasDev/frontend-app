@@ -122,9 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     try {
       // Tenta invalidar o refresh token no backend
       await authService.logout();
-    } catch (error) {
-      // Mesmo se falhar, continua com o logout local
-      console.warn('Erro ao fazer logout no servidor:', error);
+    } catch {
     } finally {
       // Limpa os dados locais e redireciona
       clearAuth();

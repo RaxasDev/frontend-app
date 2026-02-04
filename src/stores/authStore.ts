@@ -231,7 +231,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       addTenant: tenant => {
         // Valida se o tenant tem os campos obrigatórios
         if (!tenant?.id || !tenant?.name) {
-          console.warn('Tentativa de adicionar tenant inválido:', tenant);
           return;
         }
 
@@ -257,13 +256,14 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     }),
     {
       name: 'auth-storage',
+      // Persiste apenas dados nao-sensiveis essenciais
+      // expiresIn e tokenObtainedAt sao mantidos apenas em memoria
+      // para evitar exposicao desnecessaria no localStorage
       partialize: state => ({
         user: state.user,
         tenants: state.tenants,
         selectedTenantId: state.selectedTenantId,
         isAuthenticated: state.isAuthenticated,
-        expiresIn: state.expiresIn,
-        tokenObtainedAt: state.tokenObtainedAt,
       }),
     }
   )

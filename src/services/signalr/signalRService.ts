@@ -117,13 +117,11 @@ class SignalRService {
     // Verifica se o usuário está autenticado
     const { isAuthenticated } = useAuthStore.getState();
     if (!isAuthenticated) {
-      console.warn('[SignalR] Usuário não autenticado. Conexão não estabelecida.');
       return;
     }
 
     // Verifica se está na página de login (não deve conectar)
     if (window.location.pathname.includes('/login')) {
-      console.warn('[SignalR] Na página de login. Conexão não estabelecida.');
       return;
     }
 
@@ -160,7 +158,6 @@ class SignalRService {
       console.info('[SignalR] Conexão estabelecida com sucesso');
       this.callbacks.onConnected?.();
     } catch (error) {
-      console.error('[SignalR] Erro ao conectar:', error);
       useNotificationStore.getState().setIsConnected(false);
       throw error;
     }
@@ -173,7 +170,6 @@ class SignalRService {
     if (!this.connection) return;
 
     this.connection.onclose(error => {
-      console.warn('[SignalR] Conexão fechada', error);
       useNotificationStore.getState().setIsConnected(false);
 
       if (!this.isManualDisconnect) {
@@ -182,7 +178,6 @@ class SignalRService {
     });
 
     this.connection.onreconnecting(error => {
-      console.warn('[SignalR] Reconectando...', error);
       useNotificationStore.getState().setIsConnected(false);
       this.callbacks.onReconnecting?.(error);
     });
@@ -231,8 +226,7 @@ class SignalRService {
     try {
       await this.connection.stop();
       console.info('[SignalR] Desconectado com sucesso');
-    } catch (error) {
-      console.error('[SignalR] Erro ao desconectar:', error);
+    } catch {
     } finally {
       useNotificationStore.getState().setIsConnected(false);
       this.connection = null;

@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Camera, Save } from "lucide-react";
 import { PageContainer } from "@/components/layout";
 import {
@@ -18,45 +17,7 @@ import {
 } from "@/components/ui";
 import { useAuthStore } from "@/stores";
 import { profileService } from "@/services/profile";
-
-/**
- * Schema de validacao do formulario de perfil.
- */
-const profileSchema = z
-  .object({
-    name: z.string().min(3, "O nome deve ter pelo menos 3 caracteres"),
-    email: z.string().email("Email invalido"),
-    phone: z.string().optional().nullable(),
-    currentPassword: z.string().optional(),
-    newPassword: z.string().optional(),
-    confirmPassword: z.string().optional(),
-  })
-  .refine(
-    data => {
-      if (data.newPassword && !data.currentPassword) {
-        return false;
-      }
-      return true;
-    },
-    {
-      message: "Senha atual e obrigatoria para alterar a senha",
-      path: ["currentPassword"],
-    }
-  )
-  .refine(
-    data => {
-      if (data.newPassword && data.newPassword !== data.confirmPassword) {
-        return false;
-      }
-      return true;
-    },
-    {
-      message: "As senhas nao coincidem",
-      path: ["confirmPassword"],
-    }
-  );
-
-type ProfileFormData = z.infer<typeof profileSchema>;
+import { profileSchema, type ProfileFormData } from "@/schemas";
 
 /**
  * Pagina de perfil do usuario.
@@ -112,8 +73,7 @@ const ProfilePage: React.FC = () => {
           email: profile.email,
           photoUrl: profile.photoUrl,
         });
-      } catch (err) {
-        console.error("Erro ao carregar perfil:", err);
+      } catch {
         // Fallback para dados do store
         if (user) {
           reset({
@@ -217,8 +177,7 @@ const ProfilePage: React.FC = () => {
         confirmPassword: "",
       });
 
-    } catch (err) {
-      console.error("Erro ao atualizar perfil:", err);
+    } catch {
     } finally {
       setIsSubmitting(false);
     }

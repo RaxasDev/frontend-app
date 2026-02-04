@@ -39,8 +39,7 @@ export const useCustomerLimitCheck = () => {
 
         // Mostra alerta se estiver próximo do limite (>= 80%) ou limite atingido
         setShouldShowAlert(data.isNearLimit || data.isLimitReached);
-      } catch (error) {
-        console.error('Erro ao verificar limite de customers:', error);
+      } catch {
         setShouldShowAlert(false);
       } finally {
         setIsLoading(false);

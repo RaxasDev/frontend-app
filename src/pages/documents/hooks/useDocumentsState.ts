@@ -46,9 +46,8 @@ export function useDocumentsState() {
         customerId: user.customerId,
       });
       setContent(folderContent);
-    } catch (err) {
+    } catch {
       setError('Erro ao carregar documentos.');
-      console.error('Erro ao carregar documentos:', err);
     } finally {
       setIsLoading(false);
     }
@@ -104,8 +103,7 @@ export function useDocumentsState() {
       await documentsService.uploadDocument(uploadFile, ownerType, currentFolderId, user?.customerId);
       setDialogs(prev => ({ ...prev, upload: false }));
       loadContent();
-    } catch (err) {
-      console.error('Erro ao fazer upload:', err);
+    } catch {
     } finally {
       setIsSubmitting(false);
     }
@@ -134,8 +132,7 @@ export function useDocumentsState() {
       setDialogs(prev => ({ ...prev, delete: false }));
       setSelectedItem(null);
       loadContent();
-    } catch (err) {
-      console.error('Erro ao deletar:', err);
+    } catch {
     } finally {
       setIsSubmitting(false);
     }
@@ -152,8 +149,7 @@ export function useDocumentsState() {
       a.click();
       window.document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error('Erro ao baixar documento:', err);
+    } catch {
     }
   }, []);
 

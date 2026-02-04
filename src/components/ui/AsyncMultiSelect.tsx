@@ -113,8 +113,7 @@ const AsyncMultiSelect: React.FC<AsyncMultiSelectProps> = ({
       try {
         const result = await loadOptions(debouncedSearch);
         setOptions(result.items);
-      } catch (error) {
-        console.error('Erro ao carregar opções:', error);
+      } catch {
         setOptions([]);
       } finally {
         setIsLoading(false);
