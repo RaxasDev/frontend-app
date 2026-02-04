@@ -1,78 +1,93 @@
 /**
  * Variáveis CSS do tema escuro (padrão).
- * Sistema de cores baseado na identidade visual Praxium.
- * Cores extraídas da logo: Navy, Blue, Teal, Lime.
+ * Estilo Navy Profissional - Elegante para dashboards.
+ * Referências: Material Design, dashboards financeiros.
+ * Verdes reservados para estados de sucesso.
  */
 :root {
+  /* Informa ao navegador que este é um tema escuro
+     para que elementos nativos (select, scrollbar, etc) sigam */
+  color-scheme: dark;
+
   /* ========================================
    * CORES BASE - TEMA ESCURO
+   * Navy Profissional: #0D1B2A (fundo) / #1B2838 (cards)
    * ======================================== */
 
-  /* Fundo geral da aplicação - azul muito escuro */
-  --background: 220 47% 4%;
-  /* Texto principal - branco azulado */
-  --foreground: 216 33% 97%;
+  /* Fundo geral da aplicação - navy muito escuro */
+  --background: 211 53% 11%;
+  /* Texto principal - branco puro para máxima legibilidade */
+  --foreground: 0 0% 100%;
 
   /* ========================================
    * CARDS E POPOVERS
    * ======================================== */
 
-  /* Fundo de cards - levemente acima do background */
-  --card: 220 47% 6%;
-  --card-foreground: 216 33% 97%;
+  /* Fundo de cards/sidebar - navy médio #1B2838 */
+  --card: 213 35% 16%;
+  --card-foreground: 0 0% 100%;
 
-  /* Popovers e dropdowns */
-  --popover: 220 47% 6%;
-  --popover-foreground: 216 33% 97%;
+  /* Popovers e dropdowns - ligeiramente mais claro */
+  --popover: 213 35% 18%;
+  --popover-foreground: 0 0% 100%;
 
   /* ========================================
-   * COR PRIMÁRIA - Brand Teal (#00A7A0)
-   * Azul-esverdeado vibrante para CTAs
+   * COR PRIMÁRIA - Azul vibrante (#3B82F6)
+   * Azul claro e vibrante para CTAs e botões
    * ======================================== */
 
-  --primary: 177 100% 33%;
+  --primary: 217 91% 60%;
   --primary-foreground: 0 0% 100%;
 
   /* ========================================
    * COR SECUNDÁRIA
-   * Cinza azulado para elementos neutros
+   * Navy claro para elementos neutros
    * ======================================== */
 
-  --secondary: 220 30% 12%;
-  --secondary-foreground: 216 33% 97%;
+  --secondary: 213 30% 22%;
+  --secondary-foreground: 0 0% 100%;
 
   /* ========================================
    * MUTED - Textos e fundos secundários
+   * Hover visível no fundo escuro
    * ======================================== */
 
-  --muted: 220 26% 14%;
-  --muted-foreground: 218 11% 65%;
+  --muted: 213 30% 24%;
+  --muted-foreground: 215 20% 70%;
 
   /* ========================================
-   * ACCENT - Brand Teal (#00A7A0)
-   * Azul-esverdeado para highlights
+   * ACCENT - Azul claro vibrante
+   * Para highlights e hovers - precisa ser visível no fundo escuro
    * ======================================== */
 
-  --accent: 177 100% 33%;
+  --accent: 217 91% 60%;
   --accent-foreground: 0 0% 100%;
 
   /* ========================================
    * DESTRUCTIVE - Erros e ações destrutivas
    * ======================================== */
 
-  --destructive: 0 84% 60%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 210 40% 98%;
+
+  /* ========================================
+   * SUCCESS - Estados de sucesso
+   * Verde para feedback positivo
+   * ======================================== */
+
+  --success: 142 70% 45%;
+  --success-foreground: 0 0% 100%;
 
   /* ========================================
    * BORDAS E INPUTS
    * ======================================== */
 
-  /* Bordas - cinza azulado médio */
-  --border: 220 20% 22%;
-  /* Fundo de inputs */
-  --input: 220 26% 12%;
-  /* Ring de foco - Brand Teal */
-  --ring: 177 100% 33%;
+  /* Bordas - navy claro com boa visibilidade */
+  --border: 213 25% 28%;
+  /* Fundo de inputs - ligeiramente diferente do card */
+  --input: 213 35% 14%;
+  /* Ring de foco - Azul vibrante */
+  --ring: 217 91% 60%;
 
   /* ========================================
    * BORDER RADIUS
@@ -82,27 +97,27 @@
 
   /* ========================================
    * GRADIENTES
-   * Usando Brand Teal → Brand Blue (vibrantes)
+   * Azul vibrante → Navy
    * ======================================== */
 
-  /* Gradiente principal (botões, badges) - Teal para Blue */
-  --gradient-start: 177 100% 33%;
-  --gradient-end: 204 100% 39%;
+  /* Gradiente principal (botões, badges) */
+  --gradient-start: 217 91% 60%;
+  --gradient-end: 213 70% 35%;
 
   /* Gradiente de fundo (hero, sections) */
-  --gradient-bg-start: 220 47% 4%;
-  --gradient-bg-end: 220 47% 8%;
+  --gradient-bg-start: 211 53% 11%;
+  --gradient-bg-end: 213 35% 16%;
 
   /* Gradiente de cards destacados */
-  --gradient-card-start: 220 47% 6%;
-  --gradient-card-end: 220 47% 10%;
+  --gradient-card-start: 213 35% 16%;
+  --gradient-card-end: 213 35% 20%;
 
   /* ========================================
    * SOMBRAS
    * ======================================== */
 
-  /* Cor do glow - Brand Teal */
-  --shadow-glow-color: 177 100% 33%;
+  /* Cor do glow - Azul vibrante */
+  --shadow-glow-color: 217 91% 60%;
   /* Sombra de cards */
-  --shadow-card: 0 25px 50px -12px hsl(0 0% 0% / 0.6);
+  --shadow-card: 0 25px 50px -12px hsl(0 0% 0% / 0.5);
 }

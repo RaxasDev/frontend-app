@@ -138,19 +138,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Header da Sidebar */}
       <div className="sidebar-header">
         <div className={cn('sidebar-logo', collapsed && 'sidebar-logo-collapsed')}>
-          {collapsed ? (
-            <img
-              src="/favicon.png"
-              alt="Logo"
-              className="w-8 h-12 object-contain"
-            />
-          ) : (
+          {/* Container com posição relativa para sobreposição das imagens */}
+          <div className="relative flex items-center justify-center">
+            {/* Logo com texto - visível quando expandido */}
             <img
               src={isDark ? '/logo-with-text-white.png' : '/logo-with-text.png'}
               alt="Logo"
-              className="h-12 w-auto object-contain"
+              className={cn(
+                'h-12 w-auto object-contain transition-all duration-300',
+                collapsed ? 'opacity-0 scale-75 absolute' : 'opacity-100 scale-100'
+              )}
             />
-          )}
+            {/* Favicon - visível quando colapsado */}
+            <img
+              src="/favicon.png"
+              alt="Logo"
+              className={cn(
+                'w-8 h-12 object-contain transition-all duration-300',
+                collapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-75 absolute'
+              )}
+            />
+          </div>
         </div>
 
         <button

@@ -386,7 +386,7 @@
   }
 
   .sidebar-item-active {
-    @apply text-primary bg-primary/10 hover:bg-primary/15;
+    @apply text-foreground bg-primary/20 hover:bg-primary/25;
   }
 
   .sidebar-item-disabled {

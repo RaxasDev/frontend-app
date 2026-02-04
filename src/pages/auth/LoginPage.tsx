@@ -24,7 +24,7 @@ const LoginPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
   const navigate = useNavigate();
-  const setAuth = useAuthStore((state) => state.setAuth);
+  const { setAuth, clearAuth } = useAuthStore();
   const { isDark, toggleTheme } = useTheme();
 
   const {
@@ -57,17 +57,23 @@ const LoginPage: React.FC = () => {
       // Verifica se o usuário é Customer
       // Apenas Customers podem acessar o portal do cliente
       if (response.user.userType !== UserType.Customer) {
-        // Faz logout para limpar os cookies
-        try {
-          await authService.logout();
-        } catch {
-          // Ignora erro de logout
-        }
+        // Faz logout para limpar os cookies do servidor
+        // Aguarda a conclusão para garantir que os cookies sejam removidos
+        await authService.logout().catch(() => {
+          // Ignora erro de logout, mas continua o fluxo
+        });
 
+        // Limpa dados do localStorage para evitar que o ProtectedRoute
+        // detecte como autenticado e tente fazer refresh
+        clearAuth();
+
+        // Mostra toast de erro APÓS o logout
         toast.error({
           title: 'Acesso negado',
-          description: 'Este portal é exclusivo para clientes. Administradores devem acessar o Backoffice.',
+          description: 'Este portal é exclusivo para clientes. Utilize o Backoffice para acesso administrativo.',
         });
+
+        setIsLoading(false);
         return;
       }
 
@@ -87,12 +93,12 @@ const LoginPage: React.FC = () => {
       navigate(ROUTES.HOME);
     } catch (error) {
       const axiosError = error as AxiosError<ApiError>;
-      const data = axiosError.response?.data;
-      
+      const responseData = axiosError.response?.data;
+
       // Extrai mensagem do formato { error: { message } } ou { message }
       const errorMessage =
-        data?.error?.message ||
-        data?.message ||
+        responseData?.error?.message ||
+        responseData?.message ||
         'Verifique suas credenciais e tente novamente.';
 
       // Toast de erro para feedback ao usuário

@@ -1,17 +1,22 @@
 /**
  * Tema claro.
  * Ativado com a classe .light no elemento html.
- * Cores baseadas na identidade visual Praxium.
+ * Paleta: Azul escuro #0D2D4D, Azul médio #044B88, Verde escuro #338644, Verde claro #91BD49
+ * Verdes reservados para estados de sucesso.
  */
 .light {
+  /* Informa ao navegador que este é um tema claro
+     para que elementos nativos (select, scrollbar, etc) sigam */
+  color-scheme: light;
+
   /* ========================================
    * CORES BASE - TEMA CLARO
    * ======================================== */
 
   /* Fundo geral - cinza azulado muito claro */
-  --background: 220 27% 98%;
-  /* Texto principal - azul muito escuro */
-  --foreground: 220 47% 9%;
+  --background: 210 20% 98%;
+  /* Texto principal - Azul escuro #0D2D4D */
+  --foreground: 210 71% 18%;
 
   /* ========================================
    * CARDS E POPOVERS
@@ -19,42 +24,43 @@
 
   /* Fundo de cards - branco */
   --card: 0 0% 100%;
-  --card-foreground: 220 47% 9%;
+  --card-foreground: 210 71% 18%;
 
   /* Popovers e dropdowns */
   --popover: 0 0% 100%;
-  --popover-foreground: 220 47% 9%;
+  --popover-foreground: 210 71% 18%;
 
   /* ========================================
-   * COR PRIMÁRIA - Brand Navy (#00325A)
-   * Azul escuro do texto da logo
+   * COR PRIMÁRIA - Azul escuro (#0D2D4D)
+   * Azul escuro para CTAs e botões principais
    * ======================================== */
 
-  --primary: 204 100% 18%;
+  --primary: 210 71% 18%;
   --primary-foreground: 0 0% 100%;
 
   /* ========================================
    * COR SECUNDÁRIA
-   * Cinza claro para chips e tags
+   * Cinza azulado claro para chips e tags
    * ======================================== */
 
-  --secondary: 220 20% 92%;
-  --secondary-foreground: 220 47% 9%;
+  --secondary: 210 20% 92%;
+  --secondary-foreground: 210 71% 18%;
 
   /* ========================================
    * MUTED - Textos e fundos secundários
    * ======================================== */
 
-  --muted: 220 20% 92%;
-  --muted-foreground: 220 9% 46%;
+  --muted: 210 20% 92%;
+  --muted-foreground: 210 15% 45%;
 
   /* ========================================
-   * ACCENT - Brand Teal (#00A7A0)
-   * Azul-esverdeado para highlights
+   * ACCENT - Azul médio (#044B88)
+   * Para highlights e ações secundárias
+   * No tema claro, foreground é escuro para contraste em fundos claros
    * ======================================== */
 
-  --accent: 177 100% 33%;
-  --accent-foreground: 0 0% 100%;
+  --accent: 208 94% 27%;
+  --accent-foreground: 210 71% 18%;
 
   /* ========================================
    * DESTRUCTIVE - Erros e ações destrutivas
@@ -64,39 +70,47 @@
   --destructive-foreground: 0 0% 100%;
 
   /* ========================================
+   * SUCCESS - Estados de sucesso
+   * Verde escuro #338644 e Verde claro #91BD49
+   * ======================================== */
+
+  --success: 132 45% 36%;
+  --success-foreground: 0 0% 100%;
+
+  /* ========================================
    * BORDAS E INPUTS
    * ======================================== */
 
   /* Bordas - cinza azulado claro */
-  --border: 220 15% 85%;
-  /* Fundo de inputs - #fdfeff */
-  --input: 200 100% 99%;
-  /* Ring de foco - Brand Blue */
-  --ring: 204 100% 39%;
+  --border: 210 15% 85%;
+  /* Fundo de inputs */
+  --input: 210 30% 99%;
+  /* Ring de foco - Azul escuro */
+  --ring: 210 71% 18%;
 
   /* ========================================
    * GRADIENTES
-   * Usando Brand Teal → Brand Blue (mais vivos)
+   * Azul escuro → Azul médio
    * ======================================== */
 
   /* Gradiente principal */
-  --gradient-start: 177 100% 33%;
-  --gradient-end: 204 100% 39%;
+  --gradient-start: 210 71% 18%;
+  --gradient-end: 208 94% 35%;
 
-  /* Gradiente de fundo - teal muito claro */
-  --gradient-bg-start: 174 41% 94%;
-  --gradient-bg-end: 220 27% 98%;
+  /* Gradiente de fundo - azul muito claro */
+  --gradient-bg-start: 210 30% 96%;
+  --gradient-bg-end: 210 20% 98%;
 
   /* Gradiente de cards destacados */
   --gradient-card-start: 0 0% 100%;
-  --gradient-card-end: 174 41% 94%;
+  --gradient-card-end: 210 30% 96%;
 
   /* ========================================
    * SOMBRAS
    * ======================================== */
 
-  /* Cor do glow - Brand Blue */
-  --shadow-glow-color: 204 100% 39%;
+  /* Cor do glow - Azul escuro */
+  --shadow-glow-color: 210 71% 18%;
   /* Sombra de cards - mais suave */
-  --shadow-card: 0 10px 40px -12px hsl(220 15% 60% / 0.25), 0 4px 20px -8px hsl(220 15% 60% / 0.15);
+  --shadow-card: 0 10px 40px -12px hsl(210 15% 60% / 0.25), 0 4px 20px -8px hsl(210 15% 60% / 0.15);
 }
