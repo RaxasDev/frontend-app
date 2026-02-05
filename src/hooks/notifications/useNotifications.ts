@@ -113,7 +113,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
         });
 
         const hasNextPage = result.pageNumber < result.totalPages;
-        setNotifications(result.data, hasNextPage);
+        setNotifications(result.items, hasNextPage);
       } catch {
       } finally {
         setIsLoading(false);
@@ -138,7 +138,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
       });
 
       const hasNextPage = result.pageNumber < result.totalPages;
-      appendNotifications(result.data, hasNextPage);
+      appendNotifications(result.items, hasNextPage);
     } catch {
     } finally {
       setIsLoading(false);

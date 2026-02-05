@@ -5,7 +5,7 @@
  */
 export interface PagedResult<T> {
   /** Lista de itens da página atual */
-  data: T[];
+  items: T[];
   /** Total de itens disponíveis */
   totalItems: number;
   /** Número da página atual (1-based) */
