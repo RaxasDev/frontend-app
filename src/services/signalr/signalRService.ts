@@ -1,15 +1,15 @@
-import * as signalR from '@microsoft/signalr';
-import { useAuthStore } from '@/stores';
-import { useNotificationStore } from '@/stores/notificationStore';
-import type { Notification, UnreadNotificationCount } from '@/types/notification';
+import * as signalR from "@microsoft/signalr";
+import { useAuthStore } from "@/stores";
+import { useNotificationStore } from "@/stores/notificationStore";
+import type { Notification, UnreadNotificationCount } from "@/types/notification";
 
 /**
  * URL base para conexão SignalR.
  * Remove '/api' do final da URL base da API.
  */
 const getSignalRBaseUrl = (): string => {
-  const apiUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-  return apiUrl.replace(/\/api$/, '');
+  const apiUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+  return apiUrl.replace(/\/api$/, "");
 };
 
 /**
@@ -17,22 +17,26 @@ const getSignalRBaseUrl = (): string => {
  */
 export const SignalREvents = {
   /** Recebe uma nova notificação */
-  RECEIVE_NOTIFICATION: 'ReceiveNotification',
+  RECEIVE_NOTIFICATION: "ReceiveNotification",
   /** Atualização da contagem de não lidas */
-  UNREAD_COUNT_UPDATE: 'UnreadCountUpdate',
+  UNREAD_COUNT_UPDATE: "UnreadCountUpdate",
   /** Notificação marcada como lida */
-  NOTIFICATION_READ: 'NotificationRead',
+  NOTIFICATION_READ: "NotificationRead",
+  /** Lookup table atualizada (paises, estados, etc.) */
+  LOOKUP_TABLE_UPDATED: "LookupTableUpdated",
+  /** Dados de tenant atualizados */
+  TENANT_DATA_UPDATED: "TenantDataUpdated",
 } as const;
 
 /**
  * Estado da conexão SignalR.
  */
 export type SignalRConnectionState =
-  | 'Disconnected'
-  | 'Connecting'
-  | 'Connected'
-  | 'Disconnecting'
-  | 'Reconnecting';
+  | "Disconnected"
+  | "Connecting"
+  | "Connected"
+  | "Disconnecting"
+  | "Reconnecting";
 
 /**
  * Callbacks para eventos de conexão.
@@ -64,22 +68,22 @@ class SignalRService {
    */
   getConnectionState(): SignalRConnectionState {
     if (!this.connection) {
-      return 'Disconnected';
+      return "Disconnected";
     }
 
     switch (this.connection.state) {
       case signalR.HubConnectionState.Connected:
-        return 'Connected';
+        return "Connected";
       case signalR.HubConnectionState.Connecting:
-        return 'Connecting';
+        return "Connecting";
       case signalR.HubConnectionState.Disconnected:
-        return 'Disconnected';
+        return "Disconnected";
       case signalR.HubConnectionState.Disconnecting:
-        return 'Disconnecting';
+        return "Disconnecting";
       case signalR.HubConnectionState.Reconnecting:
-        return 'Reconnecting';
+        return "Reconnecting";
       default:
-        return 'Disconnected';
+        return "Disconnected";
     }
   }
 
@@ -121,7 +125,7 @@ class SignalRService {
     }
 
     // Verifica se está na página de login (não deve conectar)
-    if (window.location.pathname.includes('/login')) {
+    if (window.location.pathname.includes("/login")) {
       return;
     }
 
@@ -155,7 +159,7 @@ class SignalRService {
     try {
       await this.connection.start();
       useNotificationStore.getState().setIsConnected(true);
-      console.info('[SignalR] Conexão estabelecida com sucesso');
+      console.info("[SignalR] Conexão estabelecida com sucesso");
       this.callbacks.onConnected?.();
     } catch (error) {
       useNotificationStore.getState().setIsConnected(false);
@@ -183,7 +187,7 @@ class SignalRService {
     });
 
     this.connection.onreconnected(connectionId => {
-      console.info('[SignalR] Reconectado:', connectionId);
+      console.info("[SignalR] Reconectado:", connectionId);
       useNotificationStore.getState().setIsConnected(true);
       this.callbacks.onReconnected?.(connectionId);
     });
@@ -197,19 +201,19 @@ class SignalRService {
 
     // Handler para nova notificação
     this.connection.on(SignalREvents.RECEIVE_NOTIFICATION, (notification: Notification) => {
-      console.debug('[SignalR] Nova notificação recebida:', notification.id);
+      console.debug("[SignalR] Nova notificação recebida:", notification.id);
       useNotificationStore.getState().addNotification(notification);
     });
 
     // Handler para atualização de contagem de não lidas
     this.connection.on(SignalREvents.UNREAD_COUNT_UPDATE, (count: UnreadNotificationCount) => {
-      console.debug('[SignalR] Contagem atualizada:', count);
+      console.debug("[SignalR] Contagem atualizada:", count);
       useNotificationStore.getState().setUnreadCount(count);
     });
 
     // Handler para notificação marcada como lida
     this.connection.on(SignalREvents.NOTIFICATION_READ, (notificationId: string) => {
-      console.debug('[SignalR] Notificação lida:', notificationId);
+      console.debug("[SignalR] Notificação lida:", notificationId);
       useNotificationStore.getState().markAsRead(notificationId);
     });
   }
@@ -225,7 +229,7 @@ class SignalRService {
 
     try {
       await this.connection.stop();
-      console.info('[SignalR] Desconectado com sucesso');
+      console.info("[SignalR] Desconectado com sucesso");
     } catch {
     } finally {
       useNotificationStore.getState().setIsConnected(false);
@@ -240,6 +244,36 @@ class SignalRService {
   async reconnect(): Promise<void> {
     await this.disconnect();
     await this.connect();
+  }
+
+  /**
+   * Retorna a conexao atual.
+   * @returns Conexao SignalR ou null
+   */
+  getConnection(): signalR.HubConnection | null {
+    return this.connection;
+  }
+
+  /**
+   * Registra um handler para um evento.
+   * @param event - Nome do evento
+   * @param callback - Funcao de callback
+   */
+  on<T = unknown>(event: string, callback: (data: T) => void): void {
+    if (this.connection) {
+      this.connection.on(event, callback);
+    }
+  }
+
+  /**
+   * Remove um handler de um evento.
+   * @param event - Nome do evento
+   * @param callback - Funcao de callback
+   */
+  off<T = unknown>(event: string, callback: (data: T) => void): void {
+    if (this.connection) {
+      this.connection.off(event, callback);
+    }
   }
 }
 

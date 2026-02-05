@@ -1,9 +1,12 @@
-import { useEffect } from 'react';
-import { RouterProvider } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { router } from '@/routes';
-import { ToastProvider, useToast, setGlobalToast } from '@/components/ui/ToastProvider';
-import { useThemeStore } from '@/stores';
+import { useEffect } from "react";
+import { RouterProvider } from "react-router-dom";
+import { QueryClient } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { router } from "@/routes";
+import { ToastProvider, useToast, setGlobalToast } from "@/components/ui/ToastProvider";
+import { useThemeStore } from "@/stores";
+import { getIndexedDBPersister, DYNAMIC_QUERY_CONFIG } from "@/lib/cache";
+import { useSignalRCache } from "@/hooks/useSignalRCache";
 
 /**
  * Cliente do React Query para gerenciamento de estado server-side.
@@ -11,11 +14,26 @@ import { useThemeStore } from '@/stores';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutos
+      staleTime: DYNAMIC_QUERY_CONFIG.staleTime,
+      gcTime: DYNAMIC_QUERY_CONFIG.gcTime,
       retry: 1,
     },
   },
 });
+
+/**
+ * Persister para IndexedDB.
+ */
+const persister = getIndexedDBPersister();
+
+/**
+ * Configuracao de persistencia.
+ */
+const persistOptions = {
+  persister,
+  maxAge: 1000 * 60 * 60 * 24 * 7, // 7 dias
+  buster: "1.0.0", // Incrementar para invalidar cache antigo
+};
 
 /**
  * Componente interno que configura o toast global.
@@ -37,18 +55,27 @@ const ToastInitializer: React.FC<{ children: React.ReactNode }> = ({ children })
  * Aplica a classe do tema ao elemento HTML na montagem.
  */
 const ThemeInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const theme = useThemeStore((state) => state.theme);
+  const theme = useThemeStore(state => state.theme);
 
   useEffect(() => {
     // Aplica a classe do tema ao elemento HTML
     const root = document.documentElement;
-    if (theme === 'light') {
-      root.classList.add('light');
+    if (theme === "light") {
+      root.classList.add("light");
     } else {
-      root.classList.remove('light');
+      root.classList.remove("light");
     }
   }, [theme]);
 
+  return <>{children}</>;
+};
+
+/**
+ * Componente que inicializa a invalidacao de cache via SignalR.
+ * Registra handlers para eventos de cache.
+ */
+const CacheInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  useSignalRCache();
   return <>{children}</>;
 };
 
@@ -58,15 +85,17 @@ const ThemeInitializer: React.FC<{ children: React.ReactNode }> = ({ children })
  */
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <ToastProvider maxToasts={5}>
         <ToastInitializer>
           <ThemeInitializer>
-            <RouterProvider router={router} />
+            <CacheInitializer>
+              <RouterProvider router={router} />
+            </CacheInitializer>
           </ThemeInitializer>
         </ToastInitializer>
       </ToastProvider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }
 
