@@ -52,6 +52,7 @@ export { CnpjLoadingModal, type CnpjLoadingModalProps } from './CnpjLoadingModal
 export { TimePicker, type TimePickerProps } from './TimePicker';
 export { DatePicker, type DatePickerProps } from './DatePicker';
 export { CollapsibleSection } from './CollapsibleSection';
+export { FileUpload, type FileUploadProps } from './FileUpload';
 export {
   Dialog,
   DialogContent,

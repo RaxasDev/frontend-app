@@ -22,7 +22,7 @@ const DocumentsPage: React.FC = () => {
     handleNavigateToFolder,
     openUploadDialog,
     closeUploadDialog,
-    handleFileChange,
+    handleFileSelect,
     handleUpload,
     openDeleteDialog,
     closeDeleteDialog,
@@ -40,7 +40,7 @@ const DocumentsPage: React.FC = () => {
     );
   }
 
-  const isEmpty = !content?.folders.length && !content?.documents.length;
+  const isEmpty = !content?.folders?.length && !content?.documents?.length;
 
   return (
     <PageContainer
@@ -146,7 +146,7 @@ const DocumentsPage: React.FC = () => {
         uploadFile={uploadFile}
         uploadError={uploadError}
         isSubmitting={isSubmitting}
-        onFileChange={handleFileChange}
+        onFileSelect={handleFileSelect}
         onUpload={handleUpload}
         onClose={closeUploadDialog}
       />

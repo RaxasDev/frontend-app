@@ -95,6 +95,11 @@ export function useDocumentsState() {
     setUploadError(null);
   }, []);
 
+  const handleFileSelect = useCallback((file: File | null) => {
+    setUploadFile(file);
+    setUploadError(null);
+  }, []);
+
   const handleUpload = useCallback(async () => {
     if (!uploadFile) return;
 
@@ -168,6 +173,7 @@ export function useDocumentsState() {
     openUploadDialog,
     closeUploadDialog,
     handleFileChange,
+    handleFileSelect,
     handleUpload,
     openDeleteDialog,
     closeDeleteDialog,

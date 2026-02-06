@@ -1,14 +1,14 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, Button, Input, Label, LoadingSpinner } from '@/components/ui';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, Button, FileUpload, LoadingSpinner } from '@/components/ui';
 import type { Folder, Document } from '@/types';
 import type { SelectedItem } from '../types';
-import { MAX_FILE_SIZE_MB, ALLOWED_EXTENSIONS } from '../constants';
+import { MAX_FILE_SIZE_BYTES, ALLOWED_EXTENSIONS } from '../constants';
 
 interface UploadDialogProps {
   isOpen: boolean;
   uploadFile: File | null;
   uploadError: string | null;
   isSubmitting: boolean;
-  onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onFileSelect: (file: File | null) => void;
   onUpload: () => void;
   onClose: () => void;
 }
@@ -16,7 +16,7 @@ interface UploadDialogProps {
 /**
  * Dialog de upload de documento.
  */
-export function UploadDialog({ isOpen, uploadFile, uploadError, isSubmitting, onFileChange, onUpload, onClose }: UploadDialogProps) {
+export function UploadDialog({ isOpen, uploadFile, uploadError, isSubmitting, onFileSelect, onUpload, onClose }: UploadDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
@@ -24,14 +24,13 @@ export function UploadDialog({ isOpen, uploadFile, uploadError, isSubmitting, on
           <DialogTitle>Upload de Documento</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 px-6">
-          <div className="space-y-2">
-            <Label htmlFor="file">Arquivo (máx. {MAX_FILE_SIZE_MB} MB)</Label>
-            <Input id="file" type="file" accept={ALLOWED_EXTENSIONS.join(',')} onChange={onFileChange} />
-            <p className="text-xs text-muted-foreground">
-              Tipos permitidos: PDF, documentos Office, imagens, certificados digitais (.pfx, .p12) e arquivos compactados.
-            </p>
-            {uploadError && <p className="text-sm text-destructive">{uploadError}</p>}
-          </div>
+          <FileUpload
+            file={uploadFile}
+            onFileSelect={onFileSelect}
+            allowedExtensions={ALLOWED_EXTENSIONS}
+            maxSizeBytes={MAX_FILE_SIZE_BYTES}
+            error={uploadError || undefined}
+          />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
