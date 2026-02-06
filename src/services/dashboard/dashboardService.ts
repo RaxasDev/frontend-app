@@ -13,8 +13,6 @@ export const dashboardService = {
     // Para o portal do cliente, retornamos valores padrão
     // pois o cliente não tem acesso às métricas administrativas
     return {
-      users: 0,
-      activeUsers: 0,
       customers: 0,
       tenants: 0,
       roles: 0,

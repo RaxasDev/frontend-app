@@ -18,10 +18,6 @@ export interface CustomerLimitInfo {
  * Interface para métricas totais do sistema.
  */
 export interface DashboardTotals {
-  /** Total de usuários */
-  users: number;
-  /** Total de usuários ativos */
-  activeUsers: number;
   /** Total de clientes */
   customers: number;
   /** Total de tenants/empresas */
