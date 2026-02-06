@@ -367,10 +367,6 @@
     @apply flex-1 overflow-y-auto py-4 scrollbar-thin;
   }
 
-  .sidebar-group {
-    @apply mb-4;
-  }
-
   .sidebar-group-title {
     @apply px-4 mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider;
   }
