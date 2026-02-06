@@ -72,8 +72,8 @@ export const profileService = {
    * @returns Dados do perfil.
    */
   getProfile: async (): Promise<UpdateProfileResponse> => {
-    const response = await apiClient.get<{ data: UpdateProfileResponse }>(PROFILE_BASE_URL);
-    return response.data.data;
+    const response = await apiClient.get<UpdateProfileResponse>(PROFILE_BASE_URL);
+    return response.data;
   },
 };
 
