@@ -1,3 +1,5 @@
+import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { FolderOpen, FileText, Trash2, Download, MoreHorizontal } from 'lucide-react';
 import { Button, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui';
 import type { Folder, Document } from '@/types';
@@ -11,6 +13,8 @@ interface DocumentsTableViewProps {
   onDeleteDocument: (doc: Document) => void;
 }
 
+const MENU_ITEM_CLASS = 'relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-muted';
+
 /**
  * Visualização em tabela dos documentos.
  */
@@ -22,6 +26,59 @@ export function DocumentsTableView({
   onDeleteFolder,
   onDeleteDocument,
 }: DocumentsTableViewProps) {
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    type: 'folder' | 'document';
+    item: Folder | Document;
+  } | null>(null);
+
+  /**
+   * Abre o context menu na posicao do clique direito.
+   */
+  const handleContextMenu = useCallback((
+    e: React.MouseEvent,
+    type: 'folder' | 'document',
+    item: Folder | Document
+  ) => {
+    e.preventDefault();
+    const x = e.clientX + 192 > window.innerWidth ? e.clientX - 192 : e.clientX;
+    const y = e.clientY + 160 > window.innerHeight ? e.clientY - 160 : e.clientY;
+    setContextMenu({ x, y, type, item });
+  }, []);
+
+  /**
+   * Executa acao do menu e fecha.
+   */
+  const handleAction = useCallback((action: () => void) => {
+    setContextMenu(null);
+    action();
+  }, []);
+
+  /**
+   * Fecha o context menu ao clicar fora, Escape ou scroll.
+   */
+  useEffect(() => {
+    if (!contextMenu) return;
+
+    const close = () => setContextMenu(null);
+    const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    const handleClick = (e: MouseEvent) => {
+      const menu = document.getElementById('ctx-menu');
+      if (!menu || !menu.contains(e.target as Node)) close();
+    };
+
+    document.addEventListener('click', handleClick);
+    document.addEventListener('keydown', handleKey);
+    window.addEventListener('scroll', close, true);
+
+    return () => {
+      document.removeEventListener('click', handleClick);
+      document.removeEventListener('keydown', handleKey);
+      window.removeEventListener('scroll', close, true);
+    };
+  }, [contextMenu]);
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full">
@@ -36,7 +93,11 @@ export function DocumentsTableView({
         <tbody>
           {/* Pastas */}
           {folders.map((folder) => (
-            <tr key={folder.id} className="border-b border-border hover:bg-muted/50 transition-colors">
+            <tr
+              key={folder.id}
+              onContextMenu={(e) => handleContextMenu(e, 'folder', folder)}
+              className="border-b border-border hover:bg-muted/50 transition-colors cursor-pointer"
+            >
               <td className="py-3 px-4">
                 <button
                   onClick={() => onNavigateToFolder(folder.id)}
@@ -49,14 +110,18 @@ export function DocumentsTableView({
               <td className="py-3 px-4 text-sm text-muted-foreground">Pasta</td>
               <td className="py-3 px-4 text-sm text-muted-foreground">{folder.documentCount} arquivos</td>
               <td className="py-3 px-4 text-right">
-                {folder.canDelete && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm">
-                        <MoreHorizontal className="w-4 h-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm">
+                      <MoreHorizontal className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => onNavigateToFolder(folder.id)}>
+                      <FolderOpen className="w-4 h-4 mr-2" />
+                      Abrir
+                    </DropdownMenuItem>
+                    {folder.canDelete && (
                       <DropdownMenuItem
                         onClick={() => onDeleteFolder(folder)}
                         className="text-destructive focus:text-destructive"
@@ -64,16 +129,20 @@ export function DocumentsTableView({
                         <Trash2 className="w-4 h-4 mr-2" />
                         Excluir
                       </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </td>
             </tr>
           ))}
 
           {/* Documentos */}
           {documents.map((doc) => (
-            <tr key={doc.id} className="border-b border-border hover:bg-muted/50 transition-colors">
+            <tr
+              key={doc.id}
+              onContextMenu={(e) => handleContextMenu(e, 'document', doc)}
+              className="border-b border-border hover:bg-muted/50 transition-colors cursor-pointer"
+            >
               <td className="py-3 px-4">
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-muted-foreground" />
@@ -110,6 +179,65 @@ export function DocumentsTableView({
           ))}
         </tbody>
       </table>
+
+      {/* Context menu customizado (clique direito) */}
+      {contextMenu && createPortal(
+        <div
+          id="ctx-menu"
+          role="menu"
+          onContextMenu={(e) => e.preventDefault()}
+          className="fixed z-[9999] min-w-[8rem] overflow-hidden rounded-md border border-border bg-card p-1 text-foreground shadow-md animate-in fade-in-0 zoom-in-95"
+          style={{ left: contextMenu.x, top: contextMenu.y }}
+        >
+          {contextMenu.type === 'folder' && (
+            <>
+              <button
+                className={MENU_ITEM_CLASS}
+                onClick={() => handleAction(() => onNavigateToFolder((contextMenu.item as Folder).id))}
+              >
+                <FolderOpen className="w-4 h-4 mr-2" />
+                Abrir
+              </button>
+              {(contextMenu.item as Folder).canDelete && (
+                <>
+                  <div className="-mx-1 my-1 h-px bg-border" />
+                  <button
+                    className={`${MENU_ITEM_CLASS} text-destructive hover:text-destructive`}
+                    onClick={() => handleAction(() => onDeleteFolder(contextMenu.item as Folder))}
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Excluir
+                  </button>
+                </>
+              )}
+            </>
+          )}
+          {contextMenu.type === 'document' && (
+            <>
+              <button
+                className={MENU_ITEM_CLASS}
+                onClick={() => handleAction(() => onDownload(contextMenu.item as Document))}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download
+              </button>
+              {(contextMenu.item as Document).canDelete && (
+                <>
+                  <div className="-mx-1 my-1 h-px bg-border" />
+                  <button
+                    className={`${MENU_ITEM_CLASS} text-destructive hover:text-destructive`}
+                    onClick={() => handleAction(() => onDeleteDocument(contextMenu.item as Document))}
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Excluir
+                  </button>
+                </>
+              )}
+            </>
+          )}
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

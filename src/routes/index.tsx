@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { ProtectedRoute, PublicRoute } from '@/components/auth';
 import { MainLayout } from '@/components/layout';
-import { PageLoader } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
 
 // Páginas carregadas com lazy loading para code splitting
@@ -21,11 +20,11 @@ const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage'));
 
 /**
  * Wrapper para componentes com lazy loading.
- * Exibe PageLoader enquanto o chunk está sendo carregado.
+ * Usa fallback null para evitar loading duplo (a tabela/conteudo ja tem seu proprio loading).
  * @param Component - Componente lazy-loaded
  */
 const withSuspense = (Component: React.LazyExoticComponent<React.FC>) => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={null}>
     <Component />
   </Suspense>
 );

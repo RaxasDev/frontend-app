@@ -280,9 +280,7 @@ const DecorativeContent: React.FC<{ isDark: boolean }> = ({ isDark }) => (
     </div>
 
     <h1 className="font-display text-4xl xl:text-5xl font-bold mb-6 leading-tight">
-      Bem-vindo de
-      <br />
-      <span className="text-primary">volta!</span>
+      Bem-vindo
     </h1>
 
     <p className="text-muted-foreground text-lg max-w-md mx-auto leading-relaxed">
