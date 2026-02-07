@@ -212,20 +212,29 @@ apiClient.interceptors.response.use(
     // Essas requisições NÃO devem tentar refresh automático
     const isAuthReq = originalRequest ? isAuthRequest(originalRequest) : false;
 
-    // Se não for erro 401, não tiver config, ou for requisição de auth, trata o erro diretamente
-    if (error.response?.status !== 401 || !originalRequest || isAuthReq) {
+    const status = error.response?.status;
+
+    // 401 = não autenticado (token ausente/expirado)
+    // 403 sem código FORBIDDEN = possível token expirado (safety net para edge cases)
+    // 403 com código FORBIDDEN = permissão negada real (não tenta refresh)
+    const errorCode = error.response?.data?.error?.code;
+    const isAuthError =
+      status === 401 || (status === 403 && errorCode !== 'FORBIDDEN');
+
+    // Se NÃO é erro de auth, não tem config, ou é requisição de auth, trata o erro diretamente
+    if (!isAuthError || !originalRequest || isAuthReq) {
       // Mostra toast de erro apenas se não for suprimido
       if (toast && !suppressNotification) {
         const errorMessage = extractErrorMessage(error);
 
         // Determina se é erro ou warning baseado no status
-        const status = error.response?.status || 0;
-        if (status >= 500 || !error.response) {
+        const displayStatus = status || 0;
+        if (displayStatus >= 500 || !error.response) {
           toast.error({
             title: 'Erro',
             description: errorMessage,
           });
-        } else if (status >= 400 && status < 500) {
+        } else if (displayStatus >= 400 && displayStatus < 500) {
           toast.warning({
             title: 'Atenção',
             description: errorMessage,
