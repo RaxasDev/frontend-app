@@ -21,4 +21,6 @@ export interface AuthUser {
   permissions: string[];
   /** URL da foto de perfil */
   photoUrl?: string;
+  /** Lista de tipos de licença ativos (apenas para Customer) */
+  activeLicenses?: number[];
 }

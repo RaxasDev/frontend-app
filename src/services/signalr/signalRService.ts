@@ -26,6 +26,8 @@ export const SignalREvents = {
   LOOKUP_TABLE_UPDATED: "LookupTableUpdated",
   /** Dados de tenant atualizados */
   TENANT_DATA_UPDATED: "TenantDataUpdated",
+  /** Licenças do customer atualizadas (grant/revoke) */
+  LICENSES_UPDATED: "LicensesUpdated",
 } as const;
 
 /**
@@ -215,6 +217,12 @@ class SignalRService {
     this.connection.on(SignalREvents.NOTIFICATION_READ, (notificationId: string) => {
       console.debug("[SignalR] Notificação lida:", notificationId);
       useNotificationStore.getState().markAsRead(notificationId);
+    });
+
+    // Handler para atualização de licenças do customer
+    this.connection.on(SignalREvents.LICENSES_UPDATED, (data: { activeLicenses: number[] }) => {
+      console.debug("[SignalR] Licenças atualizadas:", data.activeLicenses);
+      useAuthStore.getState().updateUser({ activeLicenses: data.activeLicenses });
     });
   }
 
