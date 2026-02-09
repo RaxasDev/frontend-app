@@ -44,3 +44,9 @@ export * from './document';
 
 // Tipos de UI (modal, form, etc)
 export * from './ui';
+
+// Tipos de nota fiscal
+export * from './invoice';
+
+// Tipos de certificado digital
+export * from './certificate';

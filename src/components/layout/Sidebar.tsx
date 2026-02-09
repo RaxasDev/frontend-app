@@ -7,6 +7,7 @@ import {
   LogOut,
   FileText,
   FolderOpen,
+  ShieldCheck,
   Sun,
   Moon,
   ChevronDown,
@@ -77,6 +78,7 @@ const defaultNavGroups: NavGroup[] = [
     items: [
       { id: 'home', label: 'Home', path: ROUTES.HOME, icon: Home },
       { id: 'nfe', label: 'Emitir NF-e', path: ROUTES.NFE, icon: FileText },
+      { id: 'certificate', label: 'Certificado', path: ROUTES.CERTIFICATE, icon: ShieldCheck },
       { id: 'documents', label: 'Documentos', path: ROUTES.DOCUMENTS, icon: FolderOpen },
     ],
   },

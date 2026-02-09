@@ -11,6 +11,11 @@ const HomePage = lazy(() => import('@/pages/home/HomePage'));
 
 // Módulo de NF-e
 const NfePage = lazy(() => import('@/pages/nfe/NfePage'));
+const NfeViewPage = lazy(() => import('@/pages/nfe/NfeViewPage'));
+const NfeCreatePage = lazy(() => import('@/pages/nfe/NfeCreatePage'));
+
+// Módulo de Certificado
+const CertificatePage = lazy(() => import('@/pages/certificate/CertificatePage'));
 
 // Módulo de Documentos
 const DocumentsPage = lazy(() => import('@/pages/documents'));
@@ -67,10 +72,23 @@ export const router = createBrowserRouter([
         path: ROUTES.HOME,
         element: withSuspense(HomePage),
       },
-      // Rota de NF-e
+      // Rotas de NF-e
       {
         path: ROUTES.NFE,
         element: withSuspense(NfePage),
+      },
+      {
+        path: `${ROUTES.NFE}/view/:id`,
+        element: withSuspense(NfeViewPage),
+      },
+      {
+        path: `${ROUTES.NFE}/create`,
+        element: withSuspense(NfeCreatePage),
+      },
+      // Rota de Certificado
+      {
+        path: ROUTES.CERTIFICATE,
+        element: withSuspense(CertificatePage),
       },
       // Rota de Documentos
       {
