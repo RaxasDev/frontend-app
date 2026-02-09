@@ -41,8 +41,8 @@ export interface CnpjInfo {
   size: CompanySize;
   /** Tipo de estabelecimento (Matriz ou Filial) */
   branchType: BranchType;
-  /** Código CNAE principal */
-  mainActivityCode: number;
+  /** Código CNAE principal (7 digitos, ex: "4541201") */
+  mainActivityCode: string;
   /** Descrição do CNAE principal */
   mainActivityDescription: string;
   /** Natureza jurídica */

@@ -38,8 +38,8 @@ export enum PartnerType {
  * Interface para atividade secundária (CNAE).
  */
 export interface SecondaryActivity {
-  /** Código CNAE */
-  code: number;
+  /** Código CNAE (7 digitos, ex: "4541201") */
+  code: string;
   /** Descrição da atividade */
   description: string;
 }
@@ -82,8 +82,8 @@ export interface CompanyInfo {
   size: CompanySize;
   /** Tipo de estabelecimento (Matriz ou Filial) */
   branchType: BranchType;
-  /** Código CNAE principal */
-  mainActivityCode: number;
+  /** Código CNAE principal (7 digitos, ex: "4541201") */
+  mainActivityCode: string;
   /** Descrição do CNAE principal */
   mainActivityDescription: string;
   /** Natureza jurídica */
@@ -108,8 +108,8 @@ export interface CreateCompanyInfoRequest {
   size: CompanySize;
   /** Tipo de estabelecimento */
   branchType: BranchType;
-  /** Código CNAE principal */
-  mainActivityCode: number;
+  /** Código CNAE principal (7 digitos, ex: "4541201") */
+  mainActivityCode: string;
   /** Descrição do CNAE principal */
   mainActivityDescription: string;
   /** Natureza jurídica */

@@ -12,8 +12,11 @@
  * @example isValidCnae("0000000") // false
  */
 export const isValidCnae = (code: number | string): boolean => {
-  const numericCode = typeof code === 'string' ? parseInt(code, 10) : code;
-  return !isNaN(numericCode) && numericCode > 0;
+  if (typeof code === 'string') {
+    const cleaned = code.replace(/\D/g, '');
+    return cleaned.length > 0 && parseInt(cleaned, 10) > 0;
+  }
+  return !isNaN(code) && code > 0;
 };
 
 /**
