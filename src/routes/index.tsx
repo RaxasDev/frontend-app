@@ -23,6 +23,10 @@ const DocumentsPage = lazy(() => import('@/pages/documents'));
 // Módulo de Perfil
 const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage'));
 
+// Módulo de Feedback
+const FeedbackPage = lazy(() => import('@/pages/feedback'));
+const BugReportPage = lazy(() => import('@/pages/bug-report'));
+
 /**
  * Wrapper para componentes com lazy loading.
  * Usa fallback null para evitar loading duplo (a tabela/conteudo ja tem seu proprio loading).
@@ -99,6 +103,16 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.PROFILE,
         element: withSuspense(ProfilePage),
+      },
+      // Rota de Feedback
+      {
+        path: ROUTES.FEEDBACK,
+        element: withSuspense(FeedbackPage),
+      },
+      // Rota de Bug Report
+      {
+        path: ROUTES.BUG_REPORT,
+        element: withSuspense(BugReportPage),
       },
     ],
   },

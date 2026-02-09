@@ -23,4 +23,6 @@ export interface AuthUser {
   photoUrl?: string;
   /** Lista de tipos de licença ativos (apenas para Customer) */
   activeLicenses?: number[];
+  /** Indica se o usuário precisa responder o NPS trimestral */
+  needsNpsResponse?: boolean;
 }

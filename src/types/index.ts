@@ -50,3 +50,6 @@ export * from './invoice';
 
 // Tipos de certificado digital
 export * from './certificate';
+
+// Tipos de feedback (NPS e Bug Report)
+export * from './feedback';

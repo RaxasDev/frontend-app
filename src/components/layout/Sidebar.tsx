@@ -12,6 +12,8 @@ import {
   Moon,
   ChevronDown,
   User,
+  MessageSquareText,
+  Bug,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/utils';
@@ -80,6 +82,13 @@ const defaultNavGroups: NavGroup[] = [
       { id: 'nfe', label: 'Emitir NF-e', path: ROUTES.NFE, icon: FileText },
       { id: 'certificate', label: 'Certificado', path: ROUTES.CERTIFICATE, icon: ShieldCheck },
       { id: 'documents', label: 'Documentos', path: ROUTES.DOCUMENTS, icon: FolderOpen },
+    ],
+  },
+  {
+    title: 'Suporte',
+    items: [
+      { id: 'feedback', label: 'Feedback', path: ROUTES.FEEDBACK, icon: MessageSquareText },
+      { id: 'bug-report', label: 'Reportar Bug', path: ROUTES.BUG_REPORT, icon: Bug },
     ],
   },
 ];

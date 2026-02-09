@@ -3,8 +3,10 @@ import { Outlet } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/utils';
 import { useIsMobile } from '@/hooks';
+import { useAuthStore } from '@/stores';
 import { Sidebar, type NavGroup } from './Sidebar';
 import { Header } from './Header';
+import { NpsModal } from '@/components/common/NpsModal';
 
 /**
  * Props do componente MainLayout.
@@ -28,7 +30,19 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
 }) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [npsModalOpen, setNpsModalOpen] = useState(false);
   const isMobile = useIsMobile();
+  const { user } = useAuthStore();
+
+  // Mostra o modal NPS quando necessário (uma vez por sessão)
+  useEffect(() => {
+    const needsNps = user?.needsNpsResponse === true;
+    const hasDismissed = sessionStorage.getItem('npsModalDismissed');
+
+    if (needsNps && !hasDismissed) {
+      setNpsModalOpen(true);
+    }
+  }, [user]);
 
   // Fecha o menu mobile ao redimensionar para desktop
   useEffect(() => {
@@ -120,6 +134,12 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           <Outlet />
         </main>
       </div>
+
+      {/* Modal NPS trimestral */}
+      <NpsModal
+        open={npsModalOpen}
+        onOpenChange={setNpsModalOpen}
+      />
     </div>
   );
 };
