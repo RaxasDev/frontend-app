@@ -8,11 +8,12 @@ import {
   FileText,
   FolderOpen,
   ShieldCheck,
+  Package,
   Sun,
   Moon,
   ChevronDown,
   User,
-  MessageSquareText,
+  Star,
   Bug,
   type LucideIcon,
 } from 'lucide-react';
@@ -21,6 +22,9 @@ import { useAuthStore } from '@/stores';
 import { useTheme } from '@/hooks/theme/useTheme';
 import { ROUTES } from '@/config/routes';
 import { authService } from '@/services/auth';
+import { NpsModal } from '@/components/common/NpsModal';
+import { BugReportModal } from '@/components/common/BugReportModal';
+import { NpsType } from '@/types/feedback';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -79,16 +83,10 @@ const defaultNavGroups: NavGroup[] = [
     title: 'Menu',
     items: [
       { id: 'home', label: 'Home', path: ROUTES.HOME, icon: Home },
+      { id: 'products', label: 'Produtos', path: ROUTES.PRODUCTS, icon: Package },
       { id: 'nfe', label: 'Emitir NF-e', path: ROUTES.NFE, icon: FileText },
       { id: 'certificate', label: 'Certificado', path: ROUTES.CERTIFICATE, icon: ShieldCheck },
       { id: 'documents', label: 'Documentos', path: ROUTES.DOCUMENTS, icon: FolderOpen },
-    ],
-  },
-  {
-    title: 'Suporte',
-    items: [
-      { id: 'feedback', label: 'Feedback', path: ROUTES.FEEDBACK, icon: MessageSquareText },
-      { id: 'bug-report', label: 'Reportar Bug', path: ROUTES.BUG_REPORT, icon: Bug },
     ],
   },
 ];
@@ -107,6 +105,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [npsModalOpen, setNpsModalOpen] = useState(false);
+  const [bugReportModalOpen, setBugReportModalOpen] = useState(false);
   const { user, clearAuth } = useAuthStore();
   const { isDark, setTheme } = useTheme();
   const navigate = useNavigate();
@@ -283,6 +283,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
+              onClick={() => setNpsModalOpen(true)}
+              className="cursor-pointer"
+            >
+              <Star className="w-4 h-4 mr-2" />
+              Faca uma avaliacao
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => setBugReportModalOpen(true)}
+              className="cursor-pointer"
+            >
+              <Bug className="w-4 h-4 mr-2" />
+              Reportar Bug
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
               onClick={handleLogout}
               disabled={isLoggingOut}
               className="cursor-pointer text-destructive focus:text-destructive"
@@ -293,6 +308,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {/* Modal NPS Voluntario */}
+      <NpsModal
+        open={npsModalOpen}
+        onOpenChange={setNpsModalOpen}
+        type={NpsType.Voluntary}
+      />
+
+      {/* Modal Bug Report */}
+      <BugReportModal
+        open={bugReportModalOpen}
+        onOpenChange={setBugReportModalOpen}
+      />
     </aside>
   );
 };

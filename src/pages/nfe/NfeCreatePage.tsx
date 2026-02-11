@@ -1,9 +1,11 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Send, Plus, AlertTriangle } from 'lucide-react';
 import { PageContainer } from '@/components/layout';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Select, Label } from '@/components/ui';
 import { invoicesService } from '@/services/invoices';
+import { productsService } from '@/services/products';
+import type { ProductSearchSelectItem } from '@/types/product/Product';
 import {
   InvoiceOperationTypeEnum,
   InvoicePurposeEnum,
@@ -16,6 +18,7 @@ import type { EmitInvoiceRecipient, EmitInvoiceItem } from '@/types';
 import { ROUTES } from '@/config/routes';
 import RecipientForm from './components/RecipientForm';
 import InvoiceItemRow from './components/InvoiceItemRow';
+import { useInvoiceItemSearchOptions } from './hooks/useInvoiceItemSearchOptions';
 
 /**
  * Opções de tipo de operação.
@@ -60,6 +63,8 @@ const NfeCreatePage: React.FC = () => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { loadNcmOptions, loadCfopOptions, loadUnitOptions, loadOriginOptions, loadCestOptions } = useInvoiceItemSearchOptions();
+  const productsCacheRef = useRef<Map<string, ProductSearchSelectItem>>(new Map());
 
   const [operationType, setOperationType] = useState(String(InvoiceOperationTypeEnum.Outbound));
   const [purpose, setPurpose] = useState(String(InvoicePurposeEnum.Normal));
@@ -102,6 +107,44 @@ const NfeCreatePage: React.FC = () => {
    */
   const handleAddItem = useCallback(() => {
     setItems((prev) => [...prev, createEmptyItem()]);
+  }, []);
+
+  /**
+   * Carrega opções de produtos para o AsyncSelect.
+   */
+  const loadProductOptions = useCallback(async (search: string) => {
+    const products = await productsService.searchSelect({ search });
+    products.forEach((p) => productsCacheRef.current.set(p.id, p));
+    return {
+      items: products.map((p) => ({ id: p.id, label: `${p.code} - ${p.description}` })),
+      totalItems: products.length,
+      hasMore: false,
+    };
+  }, []);
+
+  /**
+   * Preenche o item com dados do produto selecionado.
+   */
+  const handleProductSelect = useCallback((index: number, productId: string) => {
+    const product = productsCacheRef.current.get(productId);
+    if (!product) return;
+    setItems((prev) =>
+      prev.map((item, i) =>
+        i === index
+          ? {
+              ...item,
+              productId: product.id,
+              productCode: product.code,
+              productDescription: product.description,
+              ncmCode: product.ncmCode ?? item.ncmCode,
+              unitOfMeasure: product.unitOfMeasure ?? item.unitOfMeasure,
+              unitPrice: product.salePrice ?? item.unitPrice,
+              merchandiseOrigin: product.merchandiseOrigin,
+              cestCode: product.cestCode ?? item.cestCode,
+            }
+          : item
+      )
+    );
   }, []);
 
   /**
@@ -214,6 +257,13 @@ const NfeCreatePage: React.FC = () => {
                 index={index}
                 onChange={handleItemChange}
                 onRemove={handleRemoveItem}
+                onProductSelect={handleProductSelect}
+                loadProductOptions={loadProductOptions}
+                loadNcmOptions={loadNcmOptions}
+                loadCfopOptions={loadCfopOptions}
+                loadUnitOptions={loadUnitOptions}
+                loadOriginOptions={loadOriginOptions}
+                loadCestOptions={loadCestOptions}
               />
             ))}
           </CardContent>

@@ -1,77 +1,70 @@
+import { useState } from 'react';
+import { Star } from 'lucide-react';
 import { cn } from '@/utils';
 
 /**
  * Props do componente NpsScoreSelector.
  */
 interface NpsScoreSelectorProps {
-  /** Valor selecionado (0-10) ou null */
+  /** Valor selecionado (score NPS: 1-10) ou null */
   value: number | null;
   /** Callback ao selecionar um score */
   onChange: (score: number) => void;
 }
 
 /**
- * Retorna a classe de cor do botao NPS baseado no score.
- * Detratores (0-6): vermelho, Neutros (7-8): amarelo, Promotores (9-10): verde.
- * @param score - Score NPS (0-10)
- * @param isSelected - Se o botao esta selecionado
- * @returns Classes CSS Tailwind para o botao
- */
-function getScoreButtonClass(score: number, isSelected: boolean): string {
-  if (score <= 6) {
-    return isSelected
-      ? 'bg-red-500 text-white border-red-500 dark:bg-red-600 dark:border-red-600'
-      : 'border-red-300 text-red-600 hover:bg-red-50 dark:border-red-700 dark:text-red-400 dark:hover:bg-red-900/20';
-  }
-  if (score <= 8) {
-    return isSelected
-      ? 'bg-yellow-500 text-white border-yellow-500 dark:bg-yellow-600 dark:border-yellow-600'
-      : 'border-yellow-300 text-yellow-600 hover:bg-yellow-50 dark:border-yellow-700 dark:text-yellow-400 dark:hover:bg-yellow-900/20';
-  }
-  return isSelected
-    ? 'bg-green-500 text-white border-green-500 dark:bg-green-600 dark:border-green-600'
-    : 'border-green-300 text-green-600 hover:bg-green-50 dark:border-green-700 dark:text-green-400 dark:hover:bg-green-900/20';
-}
-
-/**
- * Componente de selecao de score NPS.
- * Exibe 11 botoes numericos (0-10) com cores representando as categorias NPS.
+ * Componente de selecao de score NPS com 10 estrelas.
+ * Cada estrela equivale a 1 ponto NPS (1-10).
  * @param props - Propriedades do componente
  * @returns Componente React do seletor de score NPS
  */
 export const NpsScoreSelector: React.FC<NpsScoreSelectorProps> = ({ value, onChange }) => {
-  const scores = Array.from({ length: 11 }, (_, i) => i);
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const stars = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  /** Estrela selecionada (1-10) ou 0 se nenhuma */
+  const selectedStar = value ?? 0;
+
+  /** Indice visual ativo (hover tem prioridade sobre selecao) */
+  const activeIndex = hoverIndex ?? selectedStar;
 
   return (
     <div className="space-y-2">
-      {/* Botoes de score */}
-      <div className="flex gap-1.5 sm:gap-2 justify-center flex-wrap">
-        {scores.map((score) => {
-          const isSelected = value === score;
+      <div className="flex gap-0.5 justify-center">
+        {stars.map((star) => {
+          const isFilled = star <= activeIndex;
           return (
             <button
-              key={score}
+              key={star}
               type="button"
-              onClick={() => onChange(score)}
+              onClick={() => onChange(star)}
+              onMouseEnter={() => setHoverIndex(star)}
+              onMouseLeave={() => setHoverIndex(null)}
               className={cn(
-                'w-10 h-10 sm:w-11 sm:h-11 rounded-lg border-2 font-semibold text-sm',
-                'transition-all duration-200 flex items-center justify-center',
-                'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-                getScoreButtonClass(score, isSelected)
+                'p-0.5 rounded transition-all duration-200',
+                'focus:outline-none focus:ring-1 focus:ring-ring',
+                'hover:scale-110'
               )}
-              aria-label={`Score ${score}`}
-              aria-pressed={isSelected}
+              aria-label={`${star} estrela${star > 1 ? 's' : ''}`}
+              aria-pressed={star <= selectedStar}
             >
-              {score}
+              <Star
+                className={cn(
+                  'w-5 h-5 sm:w-6 sm:h-6 transition-colors duration-200',
+                  isFilled
+                    ? 'fill-yellow-400 text-yellow-400'
+                    : 'fill-transparent text-muted-foreground/40'
+                )}
+              />
             </button>
           );
         })}
       </div>
 
-      {/* Labels abaixo dos botoes */}
+      {/* Labels */}
       <div className="flex justify-between px-1">
-        <span className="text-xs text-muted-foreground">Nada provavel</span>
-        <span className="text-xs text-muted-foreground">Muito provavel</span>
+        <span className="text-xs text-muted-foreground">Ruim</span>
+        <span className="text-xs text-muted-foreground">Excelente</span>
       </div>
     </div>
   );

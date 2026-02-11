@@ -3,6 +3,7 @@ import {
   useContext,
   useState,
   useCallback,
+  useMemo,
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -143,14 +144,14 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
     [addToast]
   );
 
-  const contextValue: ToastContextType = {
+  const contextValue = useMemo<ToastContextType>(() => ({
     success,
     error,
     warning,
     info,
     dismiss,
     dismissAll,
-  };
+  }), [success, error, warning, info, dismiss, dismissAll]);
 
   return (
     <ToastContext.Provider value={contextValue}>

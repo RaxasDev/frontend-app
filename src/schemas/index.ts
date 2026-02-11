@@ -7,3 +7,4 @@ export * from './auth.schema';
 export * from './profile.schema';
 export * from './invoice.schema';
 export * from './feedback.schema';
+export * from './product.schema';

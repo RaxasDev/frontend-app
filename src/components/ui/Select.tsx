@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/utils';
 import { ChevronDown, Check, Search } from 'lucide-react';
 
@@ -34,11 +35,13 @@ export interface SelectProps {
   className?: string;
   /** Placeholder do campo de busca */
   searchPlaceholder?: string;
+  /** Mensagem de erro para exibir abaixo do select */
+  error?: string;
 }
 
 /**
  * Componente Select customizado com dropdown estilizado e busca.
- * Substitui o select nativo por um dropdown React com estilização consistente.
+ * Usa createPortal para evitar overflow em containers scrolláveis.
  */
 const Select = React.forwardRef<HTMLDivElement, SelectProps>(
   (
@@ -51,20 +54,59 @@ const Select = React.forwardRef<HTMLDivElement, SelectProps>(
       disabled = false,
       className,
       searchPlaceholder = 'Buscar...',
+      error,
     },
     ref
   ) => {
     const [isOpen, setIsOpen] = React.useState(false);
     const [searchTerm, setSearchTerm] = React.useState('');
+    const [dropdownPosition, setDropdownPosition] = React.useState({ top: 0, left: 0, width: 0 });
     const containerRef = React.useRef<HTMLDivElement>(null);
+    const triggerRef = React.useRef<HTMLDivElement | null>(null);
     const searchInputRef = React.useRef<HTMLInputElement>(null);
+    const dropdownRef = React.useRef<HTMLDivElement>(null);
+
+    /**
+     * Atualiza a posição do dropdown.
+     */
+    const updatePosition = React.useCallback(() => {
+      if (triggerRef.current) {
+        const rect = triggerRef.current.getBoundingClientRect();
+        setDropdownPosition({
+          top: rect.bottom + 4,
+          left: rect.left,
+          width: rect.width,
+        });
+      }
+    }, []);
+
+    /**
+     * Atualiza a posição do dropdown quando abre e durante scroll/resize.
+     */
+    React.useEffect(() => {
+      if (isOpen) {
+        updatePosition();
+
+        window.addEventListener('scroll', updatePosition, true);
+        window.addEventListener('resize', updatePosition);
+
+        return () => {
+          window.removeEventListener('scroll', updatePosition, true);
+          window.removeEventListener('resize', updatePosition);
+        };
+      }
+    }, [isOpen, updatePosition]);
 
     /**
      * Fecha o dropdown ao clicar fora.
      */
     React.useEffect(() => {
       const handleClickOutside = (event: MouseEvent) => {
-        if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        const target = event.target as Node;
+        const isInsideContainer = containerRef.current?.contains(target);
+        const isInsideDropdown = dropdownRef.current?.contains(target);
+
+        if (!isInsideContainer && !isInsideDropdown) {
           setIsOpen(false);
           setSearchTerm('');
         }
@@ -145,13 +187,22 @@ const Select = React.forwardRef<HTMLDivElement, SelectProps>(
       >
         {/* Campo de seleção */}
         <div
-          ref={ref as React.RefObject<HTMLDivElement>}
+          ref={(node) => {
+            triggerRef.current = node;
+            if (typeof ref === 'function') {
+              ref(node);
+            } else if (ref && 'current' in ref) {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (ref as any).current = node;
+            }
+          }}
           className={cn(
             'flex h-11 w-full items-center justify-between rounded-lg border border-border bg-input px-4 py-2 text-sm',
             'cursor-pointer transition-all duration-300',
             'focus-within:ring-2 focus-within:ring-ring focus-within:border-primary',
             disabled && 'cursor-not-allowed opacity-50',
-            isOpen && 'ring-2 ring-ring border-primary'
+            isOpen && 'ring-2 ring-ring border-primary',
+            error && 'border-destructive focus-within:ring-destructive'
           )}
           onClick={handleToggle}
           role="combobox"
@@ -176,9 +227,17 @@ const Select = React.forwardRef<HTMLDivElement, SelectProps>(
           />
         </div>
 
-        {/* Dropdown de opções */}
-        {isOpen && !disabled && (
-          <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-card shadow-lg overflow-hidden">
+        {/* Dropdown de opções - renderizado via portal */}
+        {isOpen && !disabled && createPortal(
+          <div
+            ref={dropdownRef}
+            className="fixed z-[9999] rounded-lg border border-border bg-card shadow-lg overflow-hidden"
+            style={{
+              top: dropdownPosition.top,
+              left: dropdownPosition.left,
+              width: dropdownPosition.width,
+            }}
+          >
             {/* Campo de busca */}
             <div className="p-2 border-b border-border">
               <div className="relative">
@@ -231,7 +290,13 @@ const Select = React.forwardRef<HTMLDivElement, SelectProps>(
                 </div>
               )}
             </div>
-          </div>
+          </div>,
+          document.body
+        )}
+
+        {/* Mensagem de erro */}
+        {error && (
+          <p className="text-xs text-destructive mt-1">{error}</p>
         )}
       </div>
     );

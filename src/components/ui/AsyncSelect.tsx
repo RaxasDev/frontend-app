@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/utils';
 import { ChevronDown, Check, Search, Loader2 } from 'lucide-react';
 import { useDebounce } from '@/hooks';
@@ -10,8 +11,8 @@ import type { SearchSelectItem, SearchSelectResult } from '@/types';
 export interface AsyncSelectProps {
   /** ID do componente */
   id?: string;
-  /** Função para buscar opções no servidor */
-  loadOptions: (search: string) => Promise<SearchSelectResult>;
+  /** Função para buscar opções no servidor (com paginação opcional) */
+  loadOptions: (search: string, pageNumber?: number) => Promise<SearchSelectResult>;
   /** Valor selecionado (id) */
   value?: string;
   /** Callback quando valor muda */
@@ -31,8 +32,9 @@ export interface AsyncSelectProps {
 }
 
 /**
- * Componente AsyncSelect com busca server-side.
+ * Componente AsyncSelect com busca server-side e infinite scroll.
  * Carrega opções do servidor conforme o usuário digita.
+ * Ao rolar até o final da lista, carrega mais itens automaticamente.
  */
 const AsyncSelect = React.forwardRef<HTMLDivElement, AsyncSelectProps>(
   (
@@ -54,11 +56,18 @@ const AsyncSelect = React.forwardRef<HTMLDivElement, AsyncSelectProps>(
     const [searchTerm, setSearchTerm] = React.useState('');
     const [options, setOptions] = React.useState<SearchSelectItem[]>([]);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isLoadingMore, setIsLoadingMore] = React.useState(false);
+    const [hasMore, setHasMore] = React.useState(false);
+    const [currentPage, setCurrentPage] = React.useState(1);
     const [selectedOption, setSelectedOption] = React.useState<SearchSelectItem | null>(
       initialOption || null
     );
+    const [dropdownPosition, setDropdownPosition] = React.useState({ top: 0, left: 0, width: 0 });
     const containerRef = React.useRef<HTMLDivElement>(null);
+    const triggerRef = React.useRef<HTMLDivElement | null>(null);
     const searchInputRef = React.useRef<HTMLInputElement>(null);
+    const listRef = React.useRef<HTMLDivElement>(null);
+    const dropdownRef = React.useRef<HTMLDivElement>(null);
 
     const debouncedSearch = useDebounce(searchTerm, debounceMs);
 
@@ -72,11 +81,46 @@ const AsyncSelect = React.forwardRef<HTMLDivElement, AsyncSelectProps>(
     }, [initialOption]);
 
     /**
+     * Atualiza a posição do dropdown.
+     */
+    const updatePosition = React.useCallback(() => {
+      if (triggerRef.current) {
+        const rect = triggerRef.current.getBoundingClientRect();
+        setDropdownPosition({
+          top: rect.bottom + 4,
+          left: rect.left,
+          width: rect.width,
+        });
+      }
+    }, []);
+
+    /**
+     * Atualiza a posição do dropdown quando abre e durante scroll/resize.
+     */
+    React.useEffect(() => {
+      if (isOpen) {
+        updatePosition();
+
+        window.addEventListener('scroll', updatePosition, true);
+        window.addEventListener('resize', updatePosition);
+
+        return () => {
+          window.removeEventListener('scroll', updatePosition, true);
+          window.removeEventListener('resize', updatePosition);
+        };
+      }
+    }, [isOpen, updatePosition]);
+
+    /**
      * Fecha o dropdown ao clicar fora.
      */
     React.useEffect(() => {
       const handleClickOutside = (event: MouseEvent) => {
-        if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        const target = event.target as Node;
+        const isInsideContainer = containerRef.current?.contains(target);
+        const isInsideDropdown = dropdownRef.current?.contains(target);
+
+        if (!isInsideContainer && !isInsideDropdown) {
           setIsOpen(false);
           setSearchTerm('');
         }
@@ -111,25 +155,65 @@ const AsyncSelect = React.forwardRef<HTMLDivElement, AsyncSelectProps>(
     }, [isOpen]);
 
     /**
-     * Carrega opções quando dropdown abre ou termo de busca muda.
+     * Reset de paginação quando o termo de busca muda.
+     */
+    React.useEffect(() => {
+      setCurrentPage(1);
+      setOptions([]);
+      setHasMore(false);
+    }, [debouncedSearch]);
+
+    /**
+     * Carrega opções quando dropdown abre, busca muda ou página muda.
      */
     React.useEffect(() => {
       if (!isOpen) return;
 
+      let cancelled = false;
+
       const fetchOptions = async () => {
-        setIsLoading(true);
+        if (currentPage === 1) {
+          setIsLoading(true);
+        } else {
+          setIsLoadingMore(true);
+        }
+
         try {
-          const result = await loadOptions(debouncedSearch);
-          setOptions(result.items);
+          const result = await loadOptions(debouncedSearch, currentPage);
+          if (cancelled) return;
+
+          if (currentPage === 1) {
+            setOptions(result.items);
+          } else {
+            setOptions(prev => [...prev, ...result.items]);
+          }
+          setHasMore(result.hasMore);
         } catch {
-          setOptions([]);
+          if (!cancelled && currentPage === 1) {
+            setOptions([]);
+          }
         } finally {
-          setIsLoading(false);
+          if (!cancelled) {
+            setIsLoading(false);
+            setIsLoadingMore(false);
+          }
         }
       };
 
       fetchOptions();
-    }, [isOpen, debouncedSearch, loadOptions]);
+
+      return () => { cancelled = true; };
+    }, [isOpen, debouncedSearch, currentPage, loadOptions]);
+
+    /**
+     * Handler de scroll para infinite scroll.
+     */
+    const handleScroll = React.useCallback((e: React.UIEvent<HTMLDivElement>) => {
+      const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+      if (scrollHeight - scrollTop - clientHeight < 50 && hasMore && !isLoadingMore && !isLoading) {
+        setCurrentPage(prev => prev + 1);
+      }
+    }, [hasMore, isLoadingMore, isLoading]);
 
     /**
      * Seleciona uma opção.
@@ -148,6 +232,11 @@ const AsyncSelect = React.forwardRef<HTMLDivElement, AsyncSelectProps>(
      */
     const handleToggle = () => {
       if (!disabled) {
+        if (!isOpen) {
+          setCurrentPage(1);
+          setOptions([]);
+          setHasMore(false);
+        }
         setIsOpen(!isOpen);
         if (isOpen) {
           setSearchTerm('');
@@ -163,7 +252,15 @@ const AsyncSelect = React.forwardRef<HTMLDivElement, AsyncSelectProps>(
       >
         {/* Campo de seleção */}
         <div
-          ref={ref as React.RefObject<HTMLDivElement>}
+          ref={(node) => {
+            triggerRef.current = node;
+            if (typeof ref === 'function') {
+              ref(node);
+            } else if (ref && 'current' in ref) {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (ref as any).current = node;
+            }
+          }}
           className={cn(
             'flex h-11 w-full items-center justify-between rounded-lg border border-border bg-input px-4 py-2 text-sm',
             'cursor-pointer transition-all duration-300',
@@ -183,7 +280,7 @@ const AsyncSelect = React.forwardRef<HTMLDivElement, AsyncSelectProps>(
             }
           }}
         >
-          <span className={cn(!selectedOption && 'text-muted-foreground')}>
+          <span className={cn('truncate flex-1 min-w-0', !selectedOption && 'text-muted-foreground')}>
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           <ChevronDown
@@ -194,9 +291,17 @@ const AsyncSelect = React.forwardRef<HTMLDivElement, AsyncSelectProps>(
           />
         </div>
 
-        {/* Dropdown de opções */}
-        {isOpen && !disabled && (
-          <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-card shadow-lg overflow-hidden">
+        {/* Dropdown de opções - renderizado via portal */}
+        {isOpen && !disabled && createPortal(
+          <div
+            ref={dropdownRef}
+            className="fixed z-[9999] rounded-lg border border-border bg-card shadow-lg overflow-hidden"
+            style={{
+              top: dropdownPosition.top,
+              left: dropdownPosition.left,
+              width: dropdownPosition.width,
+            }}
+          >
             {/* Campo de busca */}
             <div className="p-2 border-b border-border">
               <div className="relative">
@@ -218,41 +323,49 @@ const AsyncSelect = React.forwardRef<HTMLDivElement, AsyncSelectProps>(
               </div>
             </div>
 
-            {/* Lista de opções */}
-            <div className="max-h-60 overflow-auto">
+            {/* Lista de opções com infinite scroll */}
+            <div ref={listRef} className="max-h-60 overflow-auto" onScroll={handleScroll}>
               {isLoading ? (
                 <div className="flex items-center justify-center px-3 py-4">
                   <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
                   <span className="ml-2 text-sm text-muted-foreground">Carregando...</span>
                 </div>
               ) : options.length > 0 ? (
-                options.map((option) => {
-                  const isSelected = option.id === value;
+                <>
+                  {options.map((option) => {
+                    const isSelected = option.id === value;
 
-                  return (
-                    <div
-                      key={option.id}
-                      className={cn(
-                        'flex items-center justify-between px-3 py-2 cursor-pointer transition-colors',
-                        'hover:bg-muted',
-                        isSelected && 'bg-primary/10'
-                      )}
-                      onClick={() => handleSelect(option)}
-                      role="option"
-                      aria-selected={isSelected}
-                    >
-                      <span className="text-sm text-foreground">{option.label}</span>
-                      {isSelected && <Check className="w-4 h-4 text-primary" />}
+                    return (
+                      <div
+                        key={option.id}
+                        className={cn(
+                          'flex items-center justify-between px-3 py-2 cursor-pointer transition-colors',
+                          'hover:bg-muted',
+                          isSelected && 'bg-primary/10'
+                        )}
+                        onClick={() => handleSelect(option)}
+                        role="option"
+                        aria-selected={isSelected}
+                      >
+                        <span className="text-sm text-foreground truncate flex-1 min-w-0">{option.label}</span>
+                        {isSelected && <Check className="w-4 h-4 text-primary flex-shrink-0" />}
+                      </div>
+                    );
+                  })}
+                  {isLoadingMore && (
+                    <div className="flex items-center justify-center px-3 py-2">
+                      <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                     </div>
-                  );
-                })
+                  )}
+                </>
               ) : (
                 <div className="px-3 py-4 text-sm text-muted-foreground text-center">
                   Nenhuma opção encontrada
                 </div>
               )}
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </div>
     );

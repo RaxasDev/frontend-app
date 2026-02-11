@@ -21,28 +21,25 @@ interface NpsModalProps {
   open: boolean;
   /** Callback para mudar estado de abertura */
   onOpenChange: (open: boolean) => void;
+  /** Tipo de NPS (Quarterly para login, Voluntary para menu) */
+  type?: NpsType;
 }
 
 /**
  * Modal de coleta de feedback NPS.
- * Exibe um seletor de score (0-10) e campo de descricao opcional.
+ * Exibe um seletor de estrelas e campo de descricao opcional.
  * @param props - Propriedades do componente
  * @returns Componente React do modal NPS
  */
-export const NpsModal: React.FC<NpsModalProps> = ({ open, onOpenChange }) => {
+export const NpsModal: React.FC<NpsModalProps> = ({
+  open,
+  onOpenChange,
+  type = NpsType.Quarterly,
+}) => {
   const toast = useToast();
   const [score, setScore] = useState<number | null>(null);
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  /**
-   * Fecha o modal e marca como dispensado na sessao.
-   */
-  const handleDismiss = (): void => {
-    sessionStorage.setItem('npsModalDismissed', 'true');
-    onOpenChange(false);
-    resetForm();
-  };
 
   /**
    * Reseta os campos do formulario.
@@ -50,6 +47,16 @@ export const NpsModal: React.FC<NpsModalProps> = ({ open, onOpenChange }) => {
   const resetForm = (): void => {
     setScore(null);
     setDescription('');
+  };
+
+  /**
+   * Fecha o modal e limpa os dados.
+   * Marca como dispensado na sessão para não reabrir até o próximo login.
+   */
+  const handleCancel = (): void => {
+    sessionStorage.setItem('npsModalDismissed', 'true');
+    onOpenChange(false);
+    resetForm();
   };
 
   /**
@@ -67,11 +74,11 @@ export const NpsModal: React.FC<NpsModalProps> = ({ open, onOpenChange }) => {
       await npsService.submit({
         score,
         description: description.trim() || undefined,
-        type: NpsType.Quarterly,
+        type,
       });
 
       toast.success({
-        title: 'Feedback enviado',
+        title: 'Avaliacao enviada',
         description: 'Obrigado pela sua avaliacao!',
       });
 
@@ -81,7 +88,7 @@ export const NpsModal: React.FC<NpsModalProps> = ({ open, onOpenChange }) => {
     } catch {
       toast.error({
         title: 'Erro ao enviar',
-        description: 'Nao foi possivel enviar o feedback. Tente novamente.',
+        description: 'Nao foi possivel enviar a avaliacao. Tente novamente.',
       });
     } finally {
       setIsSubmitting(false);
@@ -89,14 +96,14 @@ export const NpsModal: React.FC<NpsModalProps> = ({ open, onOpenChange }) => {
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleDismiss}>
-      <DialogContent className="max-w-lg">
+    <Dialog open={open} onOpenChange={handleCancel}>
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Que nota voce daria para o sistema?</DialogTitle>
         </DialogHeader>
 
         <div className="px-6 space-y-4">
-          {/* Seletor de score NPS */}
+          {/* Seletor de estrelas NPS */}
           <NpsScoreSelector value={score} onChange={setScore} />
 
           {/* Campo de descricao */}
@@ -118,8 +125,8 @@ export const NpsModal: React.FC<NpsModalProps> = ({ open, onOpenChange }) => {
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={handleDismiss} disabled={isSubmitting}>
-            Pular
+          <Button variant="outline" onClick={handleCancel} disabled={isSubmitting}>
+            Cancelar
           </Button>
           <Button onClick={handleSubmit} disabled={isSubmitting || score === null}>
             {isSubmitting ? 'Enviando...' : 'Enviar'}

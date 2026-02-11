@@ -10,6 +10,7 @@ export {
   maskCEP,
   maskCurrency,
   maskDate,
+  maskNCM,
   applyMask,
   unmask,
   type MaskType,

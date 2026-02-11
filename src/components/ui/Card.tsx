@@ -7,6 +7,8 @@ import { cn } from '@/utils';
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /** Variante visual do card */
   variant?: 'default' | 'bordered' | 'elevated';
+  /** Se o card deve preencher o espaço disponível (para tabelas) */
+  fill?: boolean;
 }
 
 /**
@@ -16,7 +18,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
  * @returns Componente React do card
  */
 export const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ className, variant = 'default', ...props }, ref) => {
+  ({ className, variant = 'default', fill = false, ...props }, ref) => {
     return (
       <div
         ref={ref}
@@ -24,6 +26,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
           'card',
           variant === 'bordered' && 'card-bordered',
           variant === 'elevated' && 'card-elevated',
+          fill && 'card-fill',
           className
         )}
         {...props}
@@ -87,15 +90,26 @@ CardDescription.displayName = 'CardDescription';
 /**
  * Props do componente CardContent.
  */
-export interface CardContentProps extends HTMLAttributes<HTMLDivElement> {}
+export interface CardContentProps extends HTMLAttributes<HTMLDivElement> {
+  /** Se o conteúdo deve preencher o espaço disponível (padding 0 para tabelas) */
+  fill?: boolean;
+}
 
 /**
  * Conteúdo principal do Card.
  */
 export const CardContent = forwardRef<HTMLDivElement, CardContentProps>(
-  ({ className, ...props }, ref) => {
+  ({ className, fill = false, ...props }, ref) => {
     return (
-      <div ref={ref} className={cn('card-content', className)} {...props} />
+      <div
+        ref={ref}
+        className={cn(
+          'card-content',
+          fill && 'card-content-fill',
+          className
+        )}
+        {...props}
+      />
     );
   }
 );

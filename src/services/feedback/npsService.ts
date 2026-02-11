@@ -19,7 +19,7 @@ export const npsService = {
    * Envia uma resposta NPS.
    */
   async submit(data: SubmitNpsRequest): Promise<{ id: string }> {
-    const response = await apiClient.post('/api/nps', data);
+    const response = await apiClient.post('/nps', data);
     return response.data;
   },
 
@@ -27,7 +27,7 @@ export const npsService = {
    * Verifica se o usuario precisa responder o NPS.
    */
   async checkStatus(): Promise<boolean> {
-    const response = await apiClient.get<NpsStatusResponse>('/api/nps/status');
+    const response = await apiClient.get<NpsStatusResponse>('/nps/status');
     return response.data.needsNps;
   },
 };

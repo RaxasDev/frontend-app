@@ -135,6 +135,17 @@ export const maskCNAE = (value: string): string => {
 };
 
 /**
+ * Aplica máscara de NCM (0000.00.00).
+ * @param value - Código NCM com 8 dígitos
+ * @returns Valor com máscara de NCM
+ */
+export const maskNCM = (value: string): string => {
+  const cleaned = onlyNumbers(value);
+  if (cleaned.length !== 8) return value;
+  return `${cleaned.slice(0, 4)}.${cleaned.slice(4, 6)}.${cleaned.slice(6, 8)}`;
+};
+
+/**
  * Tipo de máscara disponível.
  */
 export type MaskType = 'cpf' | 'cnpj' | 'document' | 'phone' | 'cep' | 'currency' | 'date' | 'cnae';

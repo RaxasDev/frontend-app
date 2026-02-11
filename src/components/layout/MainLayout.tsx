@@ -37,9 +37,9 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   // Mostra o modal NPS quando necessário (uma vez por sessão)
   useEffect(() => {
     const needsNps = user?.needsNpsResponse === true;
-    const hasDismissed = sessionStorage.getItem('npsModalDismissed');
+    const dismissed = sessionStorage.getItem('npsModalDismissed');
 
-    if (needsNps && !hasDismissed) {
+    if (needsNps && !dismissed) {
       setNpsModalOpen(true);
     }
   }, [user]);

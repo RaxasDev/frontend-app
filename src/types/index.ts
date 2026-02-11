@@ -53,3 +53,6 @@ export * from './certificate';
 
 // Tipos de feedback (NPS e Bug Report)
 export * from './feedback';
+
+// Tipos de produto
+export * from './product';

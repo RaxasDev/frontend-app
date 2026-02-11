@@ -298,27 +298,29 @@ const CertificatePage: React.FC = () => {
             </DialogTitle>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit(onUploadSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label>Arquivo (.pfx ou .p12) *</Label>
-              <input
-                type="file"
-                accept=".pfx,.p12"
-                onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-                className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
-              />
-            </div>
+          <form onSubmit={handleSubmit(onUploadSubmit)}>
+            <div className="px-4 pt-4 space-y-4 pb-4">
+              <div className="space-y-2">
+                <Label>Arquivo (.pfx ou .p12) *</Label>
+                <input
+                  type="file"
+                  accept=".pfx,.p12"
+                  onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+                  className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+                />
+              </div>
 
-            <div className="space-y-2">
-              <Label>Senha do Certificado *</Label>
-              <Input
-                type="password"
-                placeholder="Senha do arquivo .pfx"
-                {...register('password')}
-              />
-              {errors.password && (
-                <p className="text-destructive text-xs">{errors.password.message}</p>
-              )}
+              <div className="space-y-2">
+                <Label>Senha do Certificado *</Label>
+                <Input
+                  type="password"
+                  placeholder="Senha do arquivo .pfx"
+                  {...register('password')}
+                />
+                {errors.password && (
+                  <p className="text-destructive text-xs">{errors.password.message}</p>
+                )}
+              </div>
             </div>
 
             <DialogFooter>

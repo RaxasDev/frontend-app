@@ -14,6 +14,12 @@ const NfePage = lazy(() => import('@/pages/nfe/NfePage'));
 const NfeViewPage = lazy(() => import('@/pages/nfe/NfeViewPage'));
 const NfeCreatePage = lazy(() => import('@/pages/nfe/NfeCreatePage'));
 
+// Módulo de Produtos
+const ProductsPage = lazy(() => import('@/pages/products/ProductsPage'));
+const ProductCreatePage = lazy(() => import('@/pages/products/ProductCreatePage'));
+const ProductEditPage = lazy(() => import('@/pages/products/ProductEditPage'));
+const ProductViewPage = lazy(() => import('@/pages/products/ProductViewPage'));
+
 // Módulo de Certificado
 const CertificatePage = lazy(() => import('@/pages/certificate/CertificatePage'));
 
@@ -23,9 +29,6 @@ const DocumentsPage = lazy(() => import('@/pages/documents'));
 // Módulo de Perfil
 const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage'));
 
-// Módulo de Feedback
-const FeedbackPage = lazy(() => import('@/pages/feedback'));
-const BugReportPage = lazy(() => import('@/pages/bug-report'));
 
 /**
  * Wrapper para componentes com lazy loading.
@@ -89,6 +92,23 @@ export const router = createBrowserRouter([
         path: `${ROUTES.NFE}/create`,
         element: withSuspense(NfeCreatePage),
       },
+      // Rotas de Produtos
+      {
+        path: ROUTES.PRODUCTS,
+        element: withSuspense(ProductsPage),
+      },
+      {
+        path: `${ROUTES.PRODUCTS}/create`,
+        element: withSuspense(ProductCreatePage),
+      },
+      {
+        path: `${ROUTES.PRODUCTS}/view/:id`,
+        element: withSuspense(ProductViewPage),
+      },
+      {
+        path: `${ROUTES.PRODUCTS}/edit/:id`,
+        element: withSuspense(ProductEditPage),
+      },
       // Rota de Certificado
       {
         path: ROUTES.CERTIFICATE,
@@ -103,16 +123,6 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.PROFILE,
         element: withSuspense(ProfilePage),
-      },
-      // Rota de Feedback
-      {
-        path: ROUTES.FEEDBACK,
-        element: withSuspense(FeedbackPage),
-      },
-      // Rota de Bug Report
-      {
-        path: ROUTES.BUG_REPORT,
-        element: withSuspense(BugReportPage),
       },
     ],
   },

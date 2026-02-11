@@ -28,4 +28,6 @@ export interface SearchSelectParams {
   search?: string;
   /** Quantidade máxima de itens a retornar. */
   pageSize?: number;
+  /** Número da página (1-based) para infinite scroll. */
+  pageNumber?: number;
 }

@@ -602,6 +602,14 @@
     box-sizing: border-box;
   }
 
+  .card-fill {
+    @apply flex flex-col flex-1 min-h-0 overflow-hidden;
+  }
+
+  .card-content-fill {
+    @apply flex flex-col flex-1 min-h-0 overflow-hidden p-0;
+  }
+
   .card-footer {
     @apply flex items-center p-6 pt-0;
   }
