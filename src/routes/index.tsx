@@ -29,6 +29,9 @@ const DocumentsPage = lazy(() => import('@/pages/documents'));
 // Módulo de Perfil
 const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage'));
 
+// Módulo Não Disponível
+const ModuleNotAvailablePage = lazy(() => import('@/pages/module-not-available'));
+
 
 /**
  * Wrapper para componentes com lazy loading.
@@ -123,6 +126,11 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.PROFILE,
         element: withSuspense(ProfilePage),
+      },
+      // Rota de Módulo Não Disponível
+      {
+        path: ROUTES.MODULE_NOT_AVAILABLE,
+        element: withSuspense(ModuleNotAvailablePage),
       },
     ],
   },

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Home,
   ChevronLeft,
@@ -15,7 +15,7 @@ import {
   User,
   Star,
   Bug,
-  type LucideIcon,
+  Receipt,
 } from 'lucide-react';
 import { cn } from '@/utils';
 import { useAuthStore } from '@/stores';
@@ -25,6 +25,8 @@ import { authService } from '@/services/auth';
 import { NpsModal } from '@/components/common/NpsModal';
 import { BugReportModal } from '@/components/common/BugReportModal';
 import { NpsType } from '@/types/feedback';
+import { useModuleAccess, Module } from '@/hooks/license/useModuleAccess';
+import { SidebarNavGroup } from './sidebar/SidebarNavGroup';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,71 +36,16 @@ import {
   DropdownMenuTrigger,
   Avatar,
 } from '@/components/ui';
-
-/**
- * Interface para item de navegação do menu.
- */
-export interface NavItem {
-  /** Identificador único */
-  id: string;
-  /** Rótulo exibido */
-  label: string;
-  /** Caminho da rota */
-  path: string;
-  /** Ícone do item */
-  icon: LucideIcon;
-  /** Se o item está desabilitado */
-  disabled?: boolean;
-}
-
-/**
- * Interface para grupo de navegação.
- */
-export interface NavGroup {
-  /** Título do grupo */
-  title?: string;
-  /** Itens do grupo */
-  items: NavItem[];
-}
-
-/**
- * Props do componente Sidebar.
- */
-export interface SidebarProps {
-  /** Grupos de navegação */
-  navGroups?: NavGroup[];
-  /** Se a sidebar está colapsada */
-  collapsed?: boolean;
-  /** Callback ao alternar collapse */
-  onCollapsedChange?: (collapsed: boolean) => void;
-  /** Classes CSS adicionais */
-  className?: string;
-}
-
-/**
- * Itens de navegação do Portal do Cliente.
- */
-const defaultNavGroups: NavGroup[] = [
-  {
-    title: 'Menu',
-    items: [
-      { id: 'home', label: 'Home', path: ROUTES.HOME, icon: Home },
-      { id: 'products', label: 'Produtos', path: ROUTES.PRODUCTS, icon: Package },
-      { id: 'nfe', label: 'Emitir NF-e', path: ROUTES.NFE, icon: FileText },
-      { id: 'certificate', label: 'Certificado', path: ROUTES.CERTIFICATE, icon: ShieldCheck },
-      { id: 'documents', label: 'Documentos', path: ROUTES.DOCUMENTS, icon: FolderOpen },
-    ],
-  },
-];
+import type { NavGroup, SidebarProps } from './sidebar/types';
 
 /**
  * Componente de navegação lateral responsivo para o Portal do Cliente.
- * Suporta modo colapsado e itens de menu customizáveis.
+ * Suporta modo colapsado, itens de menu customizáveis e grupos expansíveis.
  * @param props - Propriedades do componente
  * @returns Componente React da sidebar
  */
 export const Sidebar: React.FC<SidebarProps> = ({
-  navGroups = defaultNavGroups,
+  navGroups: customNavGroups,
   collapsed: controlledCollapsed,
   onCollapsedChange,
   className,
@@ -107,25 +54,96 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [npsModalOpen, setNpsModalOpen] = useState(false);
   const [bugReportModalOpen, setBugReportModalOpen] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const { user, clearAuth } = useAuthStore();
   const { isDark, setTheme } = useTheme();
   const navigate = useNavigate();
+  const hasNFeModule = useModuleAccess(Module.NFE);
 
   const collapsed = controlledCollapsed ?? internalCollapsed;
   const setCollapsed = onCollapsedChange ?? setInternalCollapsed;
 
   /**
+   * Navega para a rota de NF-e ou módulo não disponível conforme acesso.
+   */
+  const handleNFeNavigation = useCallback(() => {
+    if (hasNFeModule) {
+      navigate(ROUTES.NFE);
+    } else {
+      navigate(ROUTES.MODULE_NOT_AVAILABLE);
+    }
+  }, [hasNFeModule, navigate]);
+
+  /**
+   * Grupos de navegação padrão do Portal do Cliente.
+   */
+  const defaultNavGroups: NavGroup[] = [
+    {
+      id: 'main-menu',
+      title: 'Menu',
+      items: [
+        { id: 'home', label: 'Home', path: ROUTES.HOME, icon: Home },
+        { id: 'products', label: 'Produtos', path: ROUTES.PRODUCTS, icon: Package },
+        { id: 'certificate', label: 'Certificado', path: ROUTES.CERTIFICATE, icon: ShieldCheck },
+        { id: 'documents', label: 'Documentos', path: ROUTES.DOCUMENTS, icon: FolderOpen },
+      ],
+    },
+    {
+      id: 'nfe-menu',
+      title: 'Notas Fiscais',
+      collapsible: true,
+      icon: Receipt,
+      items: [
+        {
+          id: 'nfe-emit',
+          label: 'Emitir NF-e',
+          path: ROUTES.NFE,
+          icon: FileText,
+          onClick: hasNFeModule ? undefined : handleNFeNavigation,
+        },
+      ],
+    },
+  ];
+
+  const navGroups = customNavGroups ?? defaultNavGroups;
+
+  /**
    * Alterna o estado de collapse da sidebar.
    */
-  const toggleCollapse = (): void => {
+  const toggleCollapse = useCallback((): void => {
     setCollapsed(!collapsed);
-  };
+  }, [collapsed, setCollapsed]);
+
+  /**
+   * Alterna o estado de expansão de um grupo colapsável.
+   */
+  const toggleGroupExpand = useCallback((groupId: string): void => {
+    setExpandedGroups(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(groupId)) {
+        newSet.delete(groupId);
+      } else {
+        newSet.add(groupId);
+      }
+      return newSet;
+    });
+  }, []);
+
+  /**
+   * Verifica se um grupo está expandido.
+   */
+  const isGroupExpanded = useCallback(
+    (groupId: string): boolean => {
+      return expandedGroups.has(groupId);
+    },
+    [expandedGroups]
+  );
 
   /**
    * Realiza o logout do usuário.
    * Chama o endpoint de logout para invalidar o refresh token no backend.
    */
-  const handleLogout = async (): Promise<void> => {
+  const handleLogout = useCallback(async (): Promise<void> => {
     if (isLoggingOut) return;
 
     setIsLoggingOut(true);
@@ -134,11 +152,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       // Tenta invalidar o refresh token no backend
       await authService.logout();
     } catch {
+      // Erro silencioso - logout no servidor pode falhar
     } finally {
       // Limpa os dados locais e redireciona
       clearAuth();
     }
-  };
+  }, [isLoggingOut, clearAuth]);
 
   return (
     <aside
@@ -186,38 +205,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Navegação */}
       <nav className="sidebar-nav">
-        {navGroups.map((group, groupIndex) => (
-          <div key={groupIndex} className="sidebar-group">
-            {group.title && !collapsed && (
-              <span className="sidebar-group-title">{group.title}</span>
-            )}
-
-            <ul className="sidebar-menu">
-              {group.items.map((item) => (
-                <li key={item.id}>
-                  <NavLink
-                    to={item.path}
-                    className={({ isActive }) =>
-                      cn(
-                        'sidebar-item',
-                        isActive && 'sidebar-item-active',
-                        item.disabled && 'sidebar-item-disabled',
-                        collapsed && 'sidebar-item-collapsed'
-                      )
-                    }
-                    onClick={(e) => item.disabled && e.preventDefault()}
-                    title={collapsed ? item.label : undefined}
-                  >
-                    <item.icon className="sidebar-item-icon" />
-                    {!collapsed && (
-                      <span className="sidebar-item-label">{item.label}</span>
-                    )}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {navGroups.map((group, groupIndex) => {
+          const groupId = group.id || `group-${groupIndex}`;
+          return (
+            <SidebarNavGroup
+              key={groupId}
+              group={group}
+              groupId={groupId}
+              collapsed={collapsed}
+              isExpanded={isGroupExpanded(groupId)}
+              onToggleExpand={toggleGroupExpand}
+            />
+          );
+        })}
       </nav>
 
       {/* Footer da Sidebar */}

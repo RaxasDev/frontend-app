@@ -4,7 +4,8 @@ import { X } from 'lucide-react';
 import { cn } from '@/utils';
 import { useIsMobile } from '@/hooks';
 import { useAuthStore } from '@/stores';
-import { Sidebar, type NavGroup } from './Sidebar';
+import { Sidebar } from './Sidebar';
+import type { NavGroup } from './sidebar/types';
 import { Header } from './Header';
 import { NpsModal } from '@/components/common/NpsModal';
 
