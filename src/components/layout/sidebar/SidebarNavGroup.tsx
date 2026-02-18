@@ -42,16 +42,17 @@ export function SidebarNavGroup({
         (isCollapsibleGroup ? (
           <button
             type="button"
-            onClick={() => onToggleExpand(groupId)}
+            onClick={() => (group.onClick ? group.onClick() : onToggleExpand(groupId))}
             className="sidebar-group-title-collapsible"
           >
             {GroupIcon && <GroupIcon className="sidebar-item-icon" />}
             <span className="flex-1 text-left">{group.title}</span>
-            {isExpanded ? (
-              <ChevronDown className="w-4 h-4 flex-shrink-0" />
-            ) : (
-              <ChevronRight className="w-4 h-4 flex-shrink-0" />
-            )}
+            {!group.onClick &&
+              (isExpanded ? (
+                <ChevronDown className="w-4 h-4 flex-shrink-0" />
+              ) : (
+                <ChevronRight className="w-4 h-4 flex-shrink-0" />
+              ))}
           </button>
         ) : (
           <span className="sidebar-group-title">{group.title}</span>
@@ -60,44 +61,55 @@ export function SidebarNavGroup({
       {/* Flyout menu quando sidebar está colapsada e grupo é collapsible */}
       {collapsed && isCollapsibleGroup && GroupIcon && (
         <div className="px-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="sidebar-item sidebar-item-collapsed w-full"
-                title={group.title}
-              >
-                <GroupIcon className="sidebar-item-icon" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="right" align="start" className="min-w-48 bg-card border-border">
-              <DropdownMenuLabel className="text-foreground">{group.title}</DropdownMenuLabel>
-              <DropdownMenuSeparator className="bg-border" />
-              {group.items.map(item => (
-                <DropdownMenuItem
-                  key={item.id}
-                  onClick={() => {
-                    if (item.disabled) return;
-                    if (item.onClick) {
-                      item.onClick();
-                    } else {
-                      navigate(item.path);
-                    }
-                  }}
-                  disabled={item.disabled}
-                  className="cursor-pointer text-muted-foreground hover:text-foreground hover:bg-muted focus:text-foreground focus:bg-muted"
+          {group.onClick ? (
+            <button
+              type="button"
+              onClick={group.onClick}
+              className="sidebar-item sidebar-item-collapsed w-full"
+              title={group.title}
+            >
+              <GroupIcon className="sidebar-item-icon" />
+            </button>
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="sidebar-item sidebar-item-collapsed w-full"
+                  title={group.title}
                 >
-                  <item.icon className="w-4 h-4 mr-2" />
-                  {item.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                  <GroupIcon className="sidebar-item-icon" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" align="start" className="min-w-48 bg-card border-border">
+                <DropdownMenuLabel className="text-foreground">{group.title}</DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-border" />
+                {group.items.map(item => (
+                  <DropdownMenuItem
+                    key={item.id}
+                    onClick={() => {
+                      if (item.disabled) return;
+                      if (item.onClick) {
+                        item.onClick();
+                      } else {
+                        navigate(item.path);
+                      }
+                    }}
+                    disabled={item.disabled}
+                    className="cursor-pointer text-muted-foreground hover:text-foreground hover:bg-muted focus:text-foreground focus:bg-muted"
+                  >
+                    <item.icon className="w-4 h-4 mr-2" />
+                    {item.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       )}
 
       {/* Itens expandíveis quando sidebar NÃO está colapsada */}
-      {!collapsed && isCollapsibleGroup && (
+      {!collapsed && isCollapsibleGroup && !group.onClick && (
         <div
           className="overflow-hidden transition-all duration-300 ease-in-out"
           style={{

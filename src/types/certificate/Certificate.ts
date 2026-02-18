@@ -12,6 +12,5 @@ export interface CertificateStatus {
   expiresAt: string | null;
   daysUntilExpiration: number | null;
   certificateStatus: CertificateStatusEnum | null;
-  isSyncedWithNuvemFiscal: boolean;
   canEmit: boolean;
 }

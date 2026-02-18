@@ -4,12 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
   ShieldCheck,
-  ShieldX,
   ShieldAlert,
   Upload,
   AlertTriangle,
   RefreshCw,
-  Clock,
   CheckCircle2,
   XCircle,
 } from 'lucide-react';
@@ -30,14 +28,10 @@ import {
   DialogFooter,
   ConfirmationModal,
 } from '@/components/ui';
-import { useMyLicenses } from '@/hooks';
 import { certificatesService } from '@/services/certificates';
 import type { CertificateStatus } from '@/types';
 import { CertificateStatusEnum, CertificateStatusLabels } from '@/types/certificate/enums';
 import { formatDate } from '@/utils';
-
-/** Valor numérico do LicenseTypeEnum.NfeEmitter no backend */
-const NFE_EMITTER_LICENSE = 1;
 
 /**
  * Schema para upload de certificado.
@@ -62,10 +56,7 @@ const certificateStatusConfig: Record<CertificateStatusEnum, { label: string; va
  * Página de gerenciamento do certificado digital (Portal do Cliente).
  */
 const CertificatePage: React.FC = () => {
-  const { activeLicenses, isLoading: isLoadingLicense } = useMyLicenses();
-  const hasNfeLicense = activeLicenses.includes(NFE_EMITTER_LICENSE);
-
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [certStatus, setCertStatus] = useState<CertificateStatus | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [revokeOpen, setRevokeOpen] = useState(false);
@@ -93,10 +84,8 @@ const CertificatePage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (hasNfeLicense) {
-      loadStatus();
-    }
-  }, [hasNfeLicense, loadStatus]);
+    loadStatus();
+  }, [loadStatus]);
 
   /**
    * Submete upload do certificado.
@@ -142,31 +131,12 @@ const CertificatePage: React.FC = () => {
     reset();
   };
 
-  if (isLoadingLicense || isLoading) {
+  if (isLoading) {
     return (
       <PageContainer title="Carregando...">
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
         </div>
-      </PageContainer>
-    );
-  }
-
-  if (!hasNfeLicense) {
-    return (
-      <PageContainer title="Certificado Digital" description="Gerencie seu certificado digital A1">
-        <Card>
-          <CardContent className="p-8">
-            <div className="flex flex-col items-center justify-center text-center py-12">
-              <ShieldX className="w-16 h-16 text-destructive/60 mb-4" />
-              <h2 className="text-xl font-semibold mb-2">Módulo não contratado</h2>
-              <p className="text-muted-foreground max-w-md">
-                O módulo de NF-e não está incluído no seu plano atual.
-                Entre em contato com o administrador para contratar esta funcionalidade.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
       </PageContainer>
     );
   }
@@ -254,12 +224,6 @@ const CertificatePage: React.FC = () => {
                 ? <CheckCircle2 className="w-5 h-5 text-green-500" />
                 : <XCircle className="w-5 h-5 text-destructive" />}
               <span className="text-sm">Certificado digital ativo</span>
-            </div>
-            <div className="flex items-center gap-3">
-              {certStatus?.isSyncedWithNuvemFiscal
-                ? <CheckCircle2 className="w-5 h-5 text-green-500" />
-                : <Clock className="w-5 h-5 text-muted-foreground" />}
-              <span className="text-sm">Sincronizado com Nuvem Fiscal</span>
             </div>
             <div className="flex items-center gap-3">
               {certStatus?.canEmit

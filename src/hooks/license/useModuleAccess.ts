@@ -5,35 +5,34 @@ import { useAuthStore } from '@/stores';
  */
 export enum Module {
   NFE = 'nfe',
-  DOCUMENTS = 'documents',
-  PRODUCTS = 'products',
 }
 
 /**
+ * Mapeamento de módulo para o(s) LicenseTypeEnum do backend.
+ * Valores devem corresponder ao enum LicenseTypeEnum do C#.
+ */
+const MODULE_LICENSE_MAP: Record<Module, number[]> = {
+  [Module.NFE]: [1], // LicenseTypeEnum.NfeEmitter = 1
+};
+
+/**
  * Hook para verificar se o usuário tem acesso a um módulo específico.
- *
- * TODO: Implementar lógica real de verificação de licenças quando o backend estiver pronto.
- * Por enquanto, sempre retorna true (acesso liberado para todos os módulos).
- *
+ * Verifica se o usuário possui licença ativa correspondente ao módulo.
  * @param module - Módulo a ser verificado
  * @returns true se o usuário tem acesso ao módulo, false caso contrário
  */
-export function useModuleAccess(_module: Module): boolean {
+export function useModuleAccess(module: Module): boolean {
   const user = useAuthStore(state => state.user);
 
-  // Se não há usuário logado, não tem acesso
   if (!user) {
     return false;
   }
 
-  // TODO: Implementar verificação real de licenças
-  // Exemplo de implementação futura:
-  // const hasLicense = user.licenses?.some(
-  //   license => license.module === module && license.active
-  // );
-  // return hasLicense ?? false;
+  const requiredLicenses = MODULE_LICENSE_MAP[module];
+  if (!requiredLicenses) {
+    return false;
+  }
 
-  // Por enquanto, libera acesso a todos os módulos
-  // (será alterado quando o sistema de licenças estiver implementado)
-  return true;
+  const activeLicenses = user.activeLicenses ?? [];
+  return requiredLicenses.some(licenseType => activeLicenses.includes(licenseType));
 }

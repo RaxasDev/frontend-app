@@ -45,7 +45,7 @@ const DocumentsPage: React.FC = () => {
   return (
     <PageContainer
       title="Documentos"
-      description="Gerencie os documentos da empresa"
+      description="Visualize os documentos de sua empresa"
       actions={
         <Button variant="glow" onClick={openUploadDialog}>
           <Upload className="w-4 h-4 mr-2" />

@@ -16,11 +16,12 @@ import {
 import { useDebounce } from '@/hooks';
 import { productsService } from '@/services/products';
 import { ProductTypeLabels } from '@/types/product/enums';
+import { EntityStatus } from '@/types';
 import type { Product } from '@/types';
 import { ROUTES } from '@/config/routes';
-import { formatDate, maskCurrency, maskNCM } from '@/utils';
+import { maskCurrency, maskNCM, toTitleCase } from '@/utils';
 import { DEFAULT_PAGE_SIZE } from '@/constants/pagination';
-import { productActiveConfig } from './constants';
+
 
 /**
  * Página de listagem de produtos (Portal do Cliente).
@@ -160,7 +161,7 @@ const ProductsPage: React.FC = () => {
               <Package className="w-4 h-4 text-primary" />
             </div>
             <div className="flex flex-col min-w-0 overflow-hidden">
-              <span className="font-medium truncate max-w-[200px] lg:max-w-[300px]">{product.description}</span>
+              <span className="font-medium truncate max-w-[200px] lg:max-w-[300px]">{toTitleCase(product.description)}</span>
               <span className="text-xs text-muted-foreground truncate">
                 Cód: {product.code} | NCM: {maskNCM(product.ncmCode)}
               </span>
@@ -200,20 +201,13 @@ const ProductsPage: React.FC = () => {
         ),
       },
       {
-        id: 'active',
+        id: 'status',
         header: 'Status',
-        accessor: 'active',
+        accessor: 'status',
         sortable: true,
-        cell: (product) => {
-          const config = productActiveConfig[String(product.active) as 'true' | 'false'];
-          return <Badge variant={config.variant}>{config.label}</Badge>;
-        },
-      },
-      {
-        id: 'created',
-        header: 'Criado em',
-        accessor: (product) => formatDate(product.created),
-        sortable: true,
+        cell: (product) => (
+          <Badge variant={product.status === EntityStatus.Active ? 'success' : 'danger'}>{product.status === EntityStatus.Active ? 'Ativo' : 'Inativo'}</Badge>
+        ),
       },
       {
         id: 'actions',
@@ -258,7 +252,7 @@ const ProductsPage: React.FC = () => {
       }
     >
       <Card>
-        <CardContent>
+        <CardContent fill>
           <div className="flex flex-col sm:flex-row p-3 gap-3 flex-shrink-0 border-b border-border">
             <div className="flex-1">
               <Input

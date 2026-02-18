@@ -15,7 +15,7 @@ import {
   User,
   Star,
   Bug,
-  Receipt,
+  Calculator,
 } from 'lucide-react';
 import { cn } from '@/utils';
 import { useAuthStore } from '@/stores';
@@ -83,24 +83,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
       title: 'Menu',
       items: [
         { id: 'home', label: 'Home', path: ROUTES.HOME, icon: Home },
-        { id: 'products', label: 'Produtos', path: ROUTES.PRODUCTS, icon: Package },
         { id: 'certificate', label: 'Certificado', path: ROUTES.CERTIFICATE, icon: ShieldCheck },
         { id: 'documents', label: 'Documentos', path: ROUTES.DOCUMENTS, icon: FolderOpen },
       ],
     },
     {
-      id: 'nfe-menu',
-      title: 'Notas Fiscais',
+      id: 'fiscal-menu',
+      title: 'Fiscal',
       collapsible: true,
-      icon: Receipt,
+      icon: Calculator,
+      onClick: hasNFeModule ? undefined : handleNFeNavigation,
       items: [
         {
           id: 'nfe-emit',
           label: 'Emitir NF-e',
           path: ROUTES.NFE,
           icon: FileText,
-          onClick: hasNFeModule ? undefined : handleNFeNavigation,
         },
+        { id: 'products', label: 'Produtos', path: ROUTES.PRODUCTS, icon: Package },
       ],
     },
   ];

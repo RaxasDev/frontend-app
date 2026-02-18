@@ -11,7 +11,6 @@ export interface Product {
   unitOfMeasure: string;
   salePrice: number | null;
   productType: ProductTypeEnum;
-  active: boolean;
   hasFiscalConfig: boolean;
   customerId: string | null;
   customerName: string | null;
@@ -25,11 +24,11 @@ export interface Product {
 export interface ProductDetail extends Product {
   shortDescription: string | null;
   cestCode: string | null;
-  taxableUnitOfMeasure: string | null;
   merchandiseOrigin: number;
+  unitOfMeasureId: string;
+  merchandiseOriginId: string;
   costPrice: number | null;
   barcode: string | null;
-  taxableBarcode: string | null;
   fiscalConfig: ProductFiscalConfig | null;
 }
 
@@ -63,7 +62,6 @@ export interface GetProductsParams {
   pageSize?: number;
   search?: string;
   productType?: ProductTypeEnum;
-  active?: boolean;
 }
 
 /**
@@ -75,14 +73,12 @@ export interface CreateProductRequest {
   shortDescription?: string;
   ncmCode: string;
   cestCode?: string;
-  unitOfMeasure: string;
-  taxableUnitOfMeasure?: string;
-  merchandiseOrigin: number;
+  unitOfMeasureId: string;
+  merchandiseOriginId: string;
   productType: ProductTypeEnum;
   salePrice?: number;
   costPrice?: number;
   barcode?: string;
-  taxableBarcode?: string;
 }
 
 /**
@@ -96,7 +92,7 @@ export interface ProductSearchSelectItem {
   salePrice: number | null;
   ncmCode: string | null;
   cestCode: string | null;
-  merchandiseOrigin: number;
+  merchandiseOriginCode: string;
 }
 
 /**
@@ -107,12 +103,10 @@ export interface UpdateProductRequest {
   shortDescription?: string;
   ncmCode: string;
   cestCode?: string;
-  unitOfMeasure: string;
-  taxableUnitOfMeasure?: string;
-  merchandiseOrigin: number;
+  unitOfMeasureId: string;
+  merchandiseOriginId: string;
   productType: ProductTypeEnum;
   salePrice?: number;
   costPrice?: number;
   barcode?: string;
-  taxableBarcode?: string;
 }

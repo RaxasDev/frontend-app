@@ -1,8 +1,9 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { ProtectedRoute, PublicRoute } from '@/components/auth';
+import { ProtectedRoute, PublicRoute, ModuleGuard } from '@/components/auth';
 import { MainLayout } from '@/components/layout';
 import { ROUTES } from '@/config/routes';
+import { Module } from '@/hooks/license/useModuleAccess';
 
 // Páginas carregadas com lazy loading para code splitting
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
@@ -82,35 +83,39 @@ export const router = createBrowserRouter([
         path: ROUTES.HOME,
         element: withSuspense(HomePage),
       },
-      // Rotas de NF-e
+      // Rotas fiscais (NFe + Produtos) protegidas por ModuleGuard
       {
-        path: ROUTES.NFE,
-        element: withSuspense(NfePage),
-      },
-      {
-        path: `${ROUTES.NFE}/view/:id`,
-        element: withSuspense(NfeViewPage),
-      },
-      {
-        path: `${ROUTES.NFE}/create`,
-        element: withSuspense(NfeCreatePage),
-      },
-      // Rotas de Produtos
-      {
-        path: ROUTES.PRODUCTS,
-        element: withSuspense(ProductsPage),
-      },
-      {
-        path: `${ROUTES.PRODUCTS}/create`,
-        element: withSuspense(ProductCreatePage),
-      },
-      {
-        path: `${ROUTES.PRODUCTS}/view/:id`,
-        element: withSuspense(ProductViewPage),
-      },
-      {
-        path: `${ROUTES.PRODUCTS}/edit/:id`,
-        element: withSuspense(ProductEditPage),
+        element: <ModuleGuard module={Module.NFE} />,
+        children: [
+          {
+            path: ROUTES.NFE,
+            element: withSuspense(NfePage),
+          },
+          {
+            path: `${ROUTES.NFE}/view/:id`,
+            element: withSuspense(NfeViewPage),
+          },
+          {
+            path: `${ROUTES.NFE}/create`,
+            element: withSuspense(NfeCreatePage),
+          },
+          {
+            path: ROUTES.PRODUCTS,
+            element: withSuspense(ProductsPage),
+          },
+          {
+            path: `${ROUTES.PRODUCTS}/create`,
+            element: withSuspense(ProductCreatePage),
+          },
+          {
+            path: `${ROUTES.PRODUCTS}/view/:id`,
+            element: withSuspense(ProductViewPage),
+          },
+          {
+            path: `${ROUTES.PRODUCTS}/edit/:id`,
+            element: withSuspense(ProductEditPage),
+          },
+        ],
       },
       // Rota de Certificado
       {

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { FolderOpen, FileText, Trash2, Download, MoreHorizontal } from 'lucide-react';
 import { Button, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui';
 import type { Folder, Document } from '@/types';
+import { toTitleCase } from '@/utils';
 
 interface DocumentsTableViewProps {
   folders: Folder[];
@@ -104,7 +105,7 @@ export function DocumentsTableView({
                   className="flex items-center gap-2 hover:text-primary"
                 >
                   <FolderOpen className="w-4 h-4 text-primary" />
-                  <span className="font-medium">{folder.name}</span>
+                  <span className="font-medium">{toTitleCase(folder.name)}</span>
                 </button>
               </td>
               <td className="py-3 px-4 text-sm text-muted-foreground">Pasta</td>
@@ -146,7 +147,7 @@ export function DocumentsTableView({
               <td className="py-3 px-4">
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-muted-foreground" />
-                  <span className="font-medium">{doc.originalFileName}</span>
+                  <span className="font-medium">{toTitleCase(doc.originalFileName)}</span>
                 </div>
               </td>
               <td className="py-3 px-4 text-sm text-muted-foreground">{doc.contentType}</td>

@@ -264,6 +264,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         tenants: state.tenants,
         selectedTenantId: state.selectedTenantId,
         isAuthenticated: state.isAuthenticated,
+        expiresIn: state.expiresIn,
+        tokenObtainedAt: state.tokenObtainedAt,
       }),
     }
   )

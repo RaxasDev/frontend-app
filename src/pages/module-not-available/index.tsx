@@ -40,19 +40,7 @@ export default function ModuleNotAvailable() {
             <li className="flex items-start gap-2">
               <span className="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary" />
               <span>
-                Entre em contato com seu gerente de conta
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary" />
-              <span>
-                Envie um email para suporte@exemplo.com
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary" />
-              <span>
-                Solicite uma demonstração das funcionalidades
+                Entre em contato com o responsável fiscal pela sua empresa.
               </span>
             </li>
           </ul>

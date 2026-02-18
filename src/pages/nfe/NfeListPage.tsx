@@ -19,7 +19,7 @@ import { InvoiceStatusEnum } from '@/types/invoice/enums';
 import { InvoiceOperationTypeLabels } from '@/types/invoice/enums';
 import type { Invoice } from '@/types';
 import { ROUTES } from '@/config/routes';
-import { formatDate, maskCurrency, formatCPF, formatCNPJ, onlyNumbers } from '@/utils';
+import { formatDate, maskCurrency, formatCPF, formatCNPJ, onlyNumbers, toTitleCase } from '@/utils';
 import { invoiceStatusConfig, INVOICE_STATUS_OPTIONS } from './constants';
 
 /**
@@ -121,7 +121,7 @@ const NfeListPage: React.FC = () => {
                 {inv.number ? `Nº ${inv.number}` : 'Sem número'}
               </span>
               <span className="text-xs text-muted-foreground truncate">
-                Série {inv.series} | {inv.operationNature}
+                Série {inv.series} | {toTitleCase(inv.operationNature)}
               </span>
             </div>
           </div>
@@ -134,7 +134,7 @@ const NfeListPage: React.FC = () => {
         sortable: true,
         cell: (inv) => (
           <div className="flex flex-col min-w-0">
-            <span className="truncate max-w-[200px]">{inv.recipientName}</span>
+            <span className="truncate max-w-[200px]">{toTitleCase(inv.recipientName)}</span>
             <span className="text-xs text-muted-foreground">
               {onlyNumbers(inv.recipientDocument).length <= 11
                 ? formatCPF(inv.recipientDocument)
@@ -206,8 +206,8 @@ const NfeListPage: React.FC = () => {
         </div>
       }
     >
-      <Card>
-        <CardContent>
+      <Card fill>
+        <CardContent fill>
           <div className="flex flex-col sm:flex-row p-3 gap-3 flex-shrink-0 border-b border-border">
             <div className="flex-1">
               <Input

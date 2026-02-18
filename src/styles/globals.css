@@ -18,19 +18,16 @@
   }
 
   html {
-    @apply scroll-smooth;
-    height: 100%;
+    @apply scroll-smooth h-full;
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans antialiased h-full;
     font-feature-settings: 'rlig' 1, 'calt' 1;
-    min-height: 100%;
-    position: relative;
   }
 
   #root {
-    min-height: 100vh;
+    @apply h-full;
   }
 
   h1,
@@ -40,6 +37,35 @@
   h5,
   h6 {
     @apply font-display;
+  }
+
+  /* Scrollbar customizado - WebKit (Chrome, Safari, Edge) */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.25);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.4);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* Scrollbar customizado - Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.25) transparent;
   }
 }
 
@@ -288,7 +314,7 @@
  */
 @layer components {
   .main-layout {
-    @apply min-h-screen bg-background flex;
+    @apply h-screen bg-background flex overflow-hidden;
   }
 
   .main-layout-sidebar {
@@ -296,7 +322,7 @@
   }
 
   .main-layout-overlay {
-    @apply fixed inset-0 bg-black/50 z-40 lg:hidden;
+    @apply fixed inset-0 w-screen h-screen bg-black/50 z-40 lg:hidden;
   }
 
   .main-layout-mobile-sidebar {
@@ -312,7 +338,7 @@
   }
 
   .main-layout-content {
-    @apply flex-1 flex flex-col min-h-screen transition-all duration-300;
+    @apply flex-1 flex flex-col h-screen transition-all duration-300 overflow-hidden;
     margin-left: 256px;
   }
 
@@ -321,7 +347,7 @@
   }
 
   .main-layout-main {
-    @apply flex-1 p-4 overflow-x-hidden;
+    @apply flex-1 p-3 overflow-hidden flex flex-col;
     max-width: 100%;
     box-sizing: border-box;
   }
@@ -347,7 +373,7 @@
   }
 
   .sidebar-header {
-    @apply flex items-center justify-between h-16 px-4 border-b border-border;
+    @apply flex items-center justify-between h-14 px-4 border-b border-border;
   }
 
   .sidebar-logo {
@@ -373,8 +399,15 @@
 
   /* Título de grupo colapsável (botão expansível) */
   .sidebar-group-title-collapsible {
-    @apply flex items-center gap-2 w-full px-3 py-2 mb-2 text-sm font-semibold text-foreground;
-    @apply hover:bg-muted rounded-lg transition-all duration-200 cursor-pointer;
+    @apply flex items-center gap-2.5 px-3 py-2 font-medium text-muted-foreground;
+    @apply rounded-lg hover:bg-muted hover:text-foreground transition-colors cursor-pointer mx-2;
+    font-size: 13px;
+    max-width: 260px;
+    min-width: 230px;
+  }
+
+  .sidebar-group-title-collapsible .sidebar-item-icon {
+    margin-top: 4px;
   }
 
   .sidebar-menu {
@@ -458,8 +491,8 @@
  */
 @layer components {
   .header {
-    @apply sticky top-0 z-20 h-16 px-4 sm:px-6 lg:px-8 bg-background/80 backdrop-blur-md border-b border-border;
-    @apply flex items-center justify-between gap-4;
+    @apply sticky top-0 z-20 h-14 px-3 sm:px-4 lg:px-6 bg-background/80 backdrop-blur-md border-b border-border flex-shrink-0;
+    @apply flex items-center justify-between gap-3;
   }
 
   .header-left {
@@ -543,25 +576,26 @@
  */
 @layer components {
   .page-container {
-    @apply space-y-6 overflow-x-hidden;
+    @apply flex flex-col overflow-hidden h-full;
+    gap: 0.75rem;
     max-width: 100%;
     box-sizing: border-box;
   }
 
   .page-header {
-    @apply flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4;
+    @apply flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 flex-shrink-0;
   }
 
   .page-header-text {
-    @apply space-y-1;
+    @apply space-y-0.5;
   }
 
   .page-title {
-    @apply font-display text-2xl font-bold;
+    @apply font-display text-xl font-bold;
   }
 
   .page-description {
-    @apply text-sm text-muted-foreground;
+    @apply text-xs text-muted-foreground;
   }
 
   .page-actions {
@@ -569,7 +603,8 @@
   }
 
   .page-content {
-    @apply space-y-6;
+    @apply flex-1 flex flex-col overflow-auto min-h-0;
+    gap: 1.5rem;
   }
 }
 
@@ -621,41 +656,9 @@
   }
 }
 
-/* Card content max-width por breakpoint */
-@media (max-width: 400px) {
-  .card-content {
-    max-width: 328px; /* 360px - padding 16px cada lado */
-  }
-}
-
-@media (min-width: 401px) and (max-width: 480px) {
-  .card-content {
-    max-width: 448px;
-  }
-}
-
-@media (min-width: 481px) and (max-width: 640px) {
-  .card-content {
-    max-width: 608px;
-  }
-}
-
-@media (min-width: 641px) and (max-width: 768px) {
-  .card-content {
-    max-width: 736px;
-  }
-}
-
-@media (min-width: 769px) and (max-width: 1024px) {
-  .card-content {
-    max-width: 992px;
-  }
-}
-
-@media (min-width: 1025px) {
-  .card-content {
-    max-width: calc(100vw - 288px); /* desconta sidebar (256px) + paddings (32px) */
-  }
+/* Card content max-width */
+.card-content {
+  max-width: 100%;
 }
 
 /**
@@ -1182,7 +1185,7 @@
 @layer components {
   /* Overlay escuro */
   .command-palette-overlay {
-    @apply fixed inset-0 z-50 flex items-start justify-center;
+    @apply fixed inset-0 z-50 w-screen h-screen flex items-start justify-center;
     @apply bg-black/50 backdrop-blur-sm;
     @apply pt-[15vh] sm:pt-[20vh];
     animation: fade-in 0.15s ease-out;

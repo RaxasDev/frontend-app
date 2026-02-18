@@ -32,7 +32,6 @@ export const productsService = {
         pageSize: params?.pageSize ?? 10,
         search: params?.search || undefined,
         productType: params?.productType,
-        active: params?.active,
       },
     });
     return response.data;

@@ -10,7 +10,7 @@ import { ROUTES } from '@/config/routes';
 import { productSchema, type ProductFormData } from '@/schemas';
 import type { ProductDetail } from '@/types';
 import { maskNCM } from '@/utils';
-import { PRODUCT_TYPE_OPTIONS, MERCHANDISE_ORIGIN_OPTIONS } from './constants';
+import { PRODUCT_TYPE_OPTIONS } from './constants';
 import { useProductSearchOptions } from './hooks/useProductSearchOptions';
 
 /**
@@ -23,7 +23,7 @@ const ProductEditPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [product, setProduct] = useState<ProductDetail | null>(null);
-  const { loadNcmOptions, loadCestOptions, loadUnitOptions } = useProductSearchOptions();
+  const { loadNcmOptions, loadCestOptions, loadUnitOptions, loadMerchandiseOriginOptions } = useProductSearchOptions();
 
   const { register, handleSubmit, reset, control, formState: { errors } } = useForm<ProductFormData>({
     resolver: zodResolver(productSchema),
@@ -44,13 +44,12 @@ const ProductEditPage: React.FC = () => {
          shortDescription: data.shortDescription ?? '',
          ncmCode: data.ncmCode,
          cestCode: data.cestCode ?? '',
-         unitOfMeasure: data.unitOfMeasure,
-         merchandiseOrigin: data.merchandiseOrigin,
+         unitOfMeasureId: data.unitOfMeasureId,
+         merchandiseOriginId: data.merchandiseOriginId,
          productType: data.productType,
          salePrice: data.salePrice != null ? String(Math.round(data.salePrice * 100)) : '',
          costPrice: data.costPrice != null ? String(Math.round(data.costPrice * 100)) : '',
          barcode: data.barcode ?? '',
-         taxableBarcode: data.taxableBarcode ?? '',
        });
     } catch {
       navigate(ROUTES.PRODUCTS);
@@ -73,8 +72,12 @@ const ProductEditPage: React.FC = () => {
     [product?.cestCode]
   );
   const unitInitialOption = useMemo(
-    () => product?.unitOfMeasure ? { id: product.unitOfMeasure, label: product.unitOfMeasure } : undefined,
-    [product?.unitOfMeasure]
+    () => product?.unitOfMeasureId ? { id: product.unitOfMeasureId, label: product.unitOfMeasure } : undefined,
+    [product?.unitOfMeasureId, product?.unitOfMeasure]
+  );
+  const merchandiseOriginInitialOption = useMemo(
+    () => product?.merchandiseOriginId ? { id: product.merchandiseOriginId, label: String(product.merchandiseOrigin) } : undefined,
+    [product?.merchandiseOriginId, product?.merchandiseOrigin]
   );
 
   /**
@@ -92,13 +95,12 @@ const ProductEditPage: React.FC = () => {
          shortDescription: data.shortDescription || undefined,
          ncmCode: data.ncmCode,
          cestCode: data.cestCode || undefined,
-         unitOfMeasure: data.unitOfMeasure,
-         merchandiseOrigin: Number(data.merchandiseOrigin),
+         unitOfMeasureId: data.unitOfMeasureId,
+         merchandiseOriginId: data.merchandiseOriginId,
          productType: Number(data.productType),
          salePrice: data.salePrice ? Number(data.salePrice) / 100 : undefined,
          costPrice: data.costPrice ? Number(data.costPrice) / 100 : undefined,
          barcode: data.barcode || undefined,
-         taxableBarcode: data.taxableBarcode || undefined,
        });
 
       navigate(`${ROUTES.PRODUCTS}/view/${id}`);
@@ -216,37 +218,40 @@ const ProductEditPage: React.FC = () => {
               <div className="space-y-2">
                 <Label>Unidade *</Label>
                 <Controller
-                  name="unitOfMeasure"
+                  name="unitOfMeasureId"
                   control={control}
                   render={({ field }) => (
                     <AsyncSelect
                       loadOptions={loadUnitOptions}
                       value={field.value}
-                      onChange={(code) => field.onChange(code ?? '')}
+                      onChange={(id) => field.onChange(id ?? '')}
                       placeholder="Buscar unidade..."
                       searchPlaceholder="Digite o código ou descrição..."
                       initialOption={unitInitialOption}
                     />
                   )}
                 />
-                {errors.unitOfMeasure?.message && <span className="text-xs text-destructive">{errors.unitOfMeasure.message}</span>}
+                {errors.unitOfMeasureId?.message && <span className="text-xs text-destructive">{errors.unitOfMeasureId.message}</span>}
               </div>
             </div>
 
             <div className="space-y-2">
               <Label>Origem da Mercadoria *</Label>
               <Controller
-                name="merchandiseOrigin"
+                name="merchandiseOriginId"
                 control={control}
                 render={({ field }) => (
-                  <Select
-                    options={MERCHANDISE_ORIGIN_OPTIONS}
-                    value={String(field.value)}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
+                  <AsyncSelect
+                    loadOptions={loadMerchandiseOriginOptions}
+                    value={field.value}
+                    onChange={(id) => field.onChange(id ?? '')}
+                    placeholder="Buscar origem..."
+                    searchPlaceholder="Digite o código ou descrição..."
+                    initialOption={merchandiseOriginInitialOption}
                   />
                 )}
               />
-              {errors.merchandiseOrigin?.message && <span className="text-xs text-destructive">{errors.merchandiseOrigin.message}</span>}
+              {errors.merchandiseOriginId?.message && <span className="text-xs text-destructive">{errors.merchandiseOriginId.message}</span>}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -284,17 +289,10 @@ const ProductEditPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="barcode">Código de Barras</Label>
-                <Input id="barcode" maxLength={14} {...register('barcode')} />
-                {errors.barcode?.message && <span className="text-xs text-destructive">{errors.barcode.message}</span>}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="taxableBarcode">Cód. Barras Tributável</Label>
-                <Input id="taxableBarcode" maxLength={14} {...register('taxableBarcode')} />
-                {errors.taxableBarcode?.message && <span className="text-xs text-destructive">{errors.taxableBarcode.message}</span>}
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="barcode">Código de Barras</Label>
+              <Input id="barcode" maxLength={14} {...register('barcode')} />
+              {errors.barcode?.message && <span className="text-xs text-destructive">{errors.barcode.message}</span>}
             </div>
           </CardContent>
         </Card>

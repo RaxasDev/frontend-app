@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { FolderOpen, FileText, Trash2, Download, MoreHorizontal } from 'lucide-react';
 import { Button, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui';
 import type { Folder, Document } from '@/types';
+import { toTitleCase } from '@/utils';
 
 interface DocumentsListViewProps {
   folders: Folder[];
@@ -95,7 +96,7 @@ export function DocumentsListView({
             >
               <FolderOpen className="w-5 h-5 text-primary" />
               <div>
-                <span className="font-medium">{folder.name}</span>
+                <span className="font-medium">{toTitleCase(folder.name)}</span>
                 <span className="text-sm text-muted-foreground ml-2">
                   ({folder.documentCount} arquivos, {folder.subFolderCount} pastas)
                 </span>
@@ -136,7 +137,7 @@ export function DocumentsListView({
             <div className="flex items-center gap-3 flex-1">
               <FileText className="w-5 h-5 text-muted-foreground" />
               <div>
-                <span className="font-medium">{doc.originalFileName}</span>
+                <span className="font-medium">{toTitleCase(doc.originalFileName)}</span>
                 <span className="text-sm text-muted-foreground ml-2">
                   ({doc.sizeFormatted})
                 </span>

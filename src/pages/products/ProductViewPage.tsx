@@ -5,10 +5,11 @@ import { PageContainer } from '@/components/layout';
 import { Button, Card, CardContent, CardHeader, CardTitle, Badge } from '@/components/ui';
 import { productsService } from '@/services/products';
 import { ProductTypeLabels } from '@/types/product/enums';
+import { EntityStatus } from '@/types';
 import type { ProductDetail } from '@/types';
 import { ROUTES } from '@/config/routes';
-import { formatDate, maskCurrency, maskNCM } from '@/utils';
-import { MERCHANDISE_ORIGIN_OPTIONS, productActiveConfig } from './constants';
+import { formatDate, maskCurrency, maskNCM, toTitleCase } from '@/utils';
+import { MERCHANDISE_ORIGIN_OPTIONS } from './constants';
 
 /**
  * Página de visualização de produto (Portal do Cliente).
@@ -47,12 +48,11 @@ const ProductViewPage: React.FC = () => {
   }
 
   const originLabel = MERCHANDISE_ORIGIN_OPTIONS.find(o => o.value === String(product.merchandiseOrigin))?.label ?? String(product.merchandiseOrigin);
-  const activeConfig = productActiveConfig[String(product.active) as 'true' | 'false'];
   const fc = product.fiscalConfig;
 
   return (
     <PageContainer
-      title={product.description}
+      title={toTitleCase(product.description)}
       description={`Código: ${product.code}`}
       actions={
         <div className="flex gap-2">
@@ -83,12 +83,12 @@ const ProductViewPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Descrição</dt>
-                <dd className="font-medium text-right max-w-[60%]">{product.description}</dd>
+                <dd className="font-medium text-right max-w-[60%]">{toTitleCase(product.description)}</dd>
               </div>
               {product.shortDescription && (
                 <div className="flex justify-between">
                   <dt className="text-muted-foreground">Descrição Resumida</dt>
-                  <dd className="font-medium text-right max-w-[60%]">{product.shortDescription}</dd>
+                  <dd className="font-medium text-right max-w-[60%]">{toTitleCase(product.shortDescription)}</dd>
                 </div>
               )}
               <div className="flex justify-between">
@@ -123,7 +123,7 @@ const ProductViewPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Status</dt>
-                <dd><Badge variant={activeConfig.variant}>{activeConfig.label}</Badge></dd>
+                <dd><Badge variant={product.status === EntityStatus.Active ? 'success' : 'danger'}>{product.status === EntityStatus.Active ? 'Ativo' : 'Inativo'}</Badge></dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Criado em</dt>

@@ -10,8 +10,8 @@ export const productSchema = z.object({
   shortDescription: z.string().max(120, 'Máximo 120 caracteres').optional().or(z.literal('')),
   ncmCode: z.string().regex(/^\d{8}$/, 'NCM deve ter exatamente 8 dígitos'),
   cestCode: z.string().optional().or(z.literal('')),
-  unitOfMeasure: z.string().min(1, 'Unidade é obrigatória').max(6, 'Máximo 6 caracteres'),
-  merchandiseOrigin: z.coerce.number().min(0).max(8),
+  unitOfMeasureId: z.string().min(1, 'Unidade é obrigatória'),
+  merchandiseOriginId: z.string().min(1, 'Origem é obrigatória'),
   productType: z.coerce.number().refine(
     (val) => Object.values(ProductTypeEnum).includes(val as ProductTypeEnum),
     'Tipo de produto inválido'
@@ -19,7 +19,6 @@ export const productSchema = z.object({
   salePrice: z.string().optional().or(z.literal('')),
   costPrice: z.string().optional().or(z.literal('')),
   barcode: z.string().max(14, 'Máximo 14 caracteres').optional().or(z.literal('')),
-  taxableBarcode: z.string().max(14, 'Máximo 14 caracteres').optional().or(z.literal('')),
 });
 
 /**

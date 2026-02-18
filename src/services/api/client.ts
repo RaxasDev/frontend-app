@@ -180,6 +180,69 @@ const isAuthRequest = (config: InternalAxiosRequestConfig): boolean => {
 };
 
 /**
+ * Interceptor de requisição para refresh proativo do token.
+ * Verifica se o token está expirado ou próximo de expirar ANTES de enviar a requisição,
+ * evitando o ciclo: requisição → 401 → refresh → retry.
+ */
+apiClient.interceptors.request.use(
+  async (config: InternalAxiosRequestConfig) => {
+    const authStore = useAuthStore.getState();
+    const isAuthReq = isAuthRequest(config);
+
+    if (isAuthReq || !authStore.isAuthenticated) {
+      return config;
+    }
+
+    const tokenExpired = authStore.isTokenExpired(120);
+
+    if (!tokenExpired) {
+      return config;
+    }
+
+    if (isRefreshing) {
+      return new Promise<InternalAxiosRequestConfig>((resolve, reject) => {
+        failedQueue.push({
+          resolve: () => resolve(config),
+          reject,
+          config,
+        });
+      });
+    }
+
+    isRefreshing = true;
+
+    try {
+      authStore.setIsRefreshing(true);
+
+      const response = await axios.post<AuthResponse>(
+        `${APP_CONFIG.API_BASE_URL}/Auth/refresh`,
+        { tenantId: authStore.selectedTenantId },
+        {
+          withCredentials: true,
+          headers: { 'X-Client-Type': CLIENT_TYPE },
+        }
+      );
+
+      const { expiresIn, user, tenants } = response.data;
+      authStore.updateAuth({ expiresIn, user, tenants });
+
+      processQueue(null);
+
+      return config;
+    } catch (refreshError) {
+      processQueue(refreshError as Error);
+      handleAuthFailure();
+      return Promise.reject(
+        new axios.Cancel('Sessão expirada. Redirecionando para login.')
+      );
+    } finally {
+      isRefreshing = false;
+      authStore.setIsRefreshing(false);
+    }
+  }
+);
+
+/**
  * Interceptor de resposta para tratamento de erros, refresh automático e toasts.
  */
 apiClient.interceptors.response.use(

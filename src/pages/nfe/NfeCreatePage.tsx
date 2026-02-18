@@ -139,7 +139,7 @@ const NfeCreatePage: React.FC = () => {
               ncmCode: product.ncmCode ?? item.ncmCode,
               unitOfMeasure: product.unitOfMeasure ?? item.unitOfMeasure,
               unitPrice: product.salePrice ?? item.unitPrice,
-              merchandiseOrigin: product.merchandiseOrigin,
+              merchandiseOrigin: Number(product.merchandiseOriginCode),
               cestCode: product.cestCode ?? item.cestCode,
             }
           : item

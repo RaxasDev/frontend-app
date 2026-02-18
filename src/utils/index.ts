@@ -24,3 +24,4 @@ export {
   translateCompanySize,
   translateBranchType,
 } from './company';
+export { toTitleCase } from './string';

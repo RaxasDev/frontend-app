@@ -32,6 +32,8 @@ export interface NavGroup {
   collapsible?: boolean;
   /** Ícone do grupo (usado quando collapsible) */
   icon?: LucideIcon;
+  /** Callback ao clicar no grupo (quando definido, não expande — navega direto) */
+  onClick?: () => void;
 }
 
 /**
