@@ -19,7 +19,7 @@ export const npsService = {
    * Envia uma resposta NPS.
    */
   async submit(data: SubmitNpsRequest): Promise<{ id: string }> {
-    const response = await apiClient.post('/nps', data);
+    const response = await apiClient.post('/nps', data, { silentSuccess: true } as never);
     return response.data;
   },
 

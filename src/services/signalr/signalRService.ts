@@ -1,5 +1,6 @@
 import * as signalR from "@microsoft/signalr";
 import { useAuthStore } from "@/stores";
+import { authService } from "@/services/auth";
 import { useNotificationStore } from "@/stores/notificationStore";
 import type { Notification, UnreadNotificationCount } from "@/types/notification";
 
@@ -220,9 +221,24 @@ class SignalRService {
     });
 
     // Handler para atualização de licenças do customer
-    this.connection.on(SignalREvents.LICENSES_UPDATED, (data: { activeLicenses: number[] }) => {
+    this.connection.on(SignalREvents.LICENSES_UPDATED, async (data: { activeLicenses: number[] }) => {
       console.debug("[SignalR] Licenças atualizadas:", data.activeLicenses);
       useAuthStore.getState().updateUser({ activeLicenses: data.activeLicenses });
+      // Faz refresh silencioso para atualizar permissoes junto com as licencas
+      try {
+        const { selectedTenantId } = useAuthStore.getState();
+        const response = await authService.refreshToken({
+          tenantId: selectedTenantId ?? undefined,
+        });
+        useAuthStore.getState().updateAuth({
+          expiresIn: response.expiresIn,
+          user: response.user,
+          tenants: response.tenants,
+        });
+        console.debug("[SignalR] Permissoes atualizadas via refresh silencioso");
+      } catch (error) {
+        console.warn("[SignalR] Falha no refresh silencioso de permissoes:", error);
+      }
     });
   }
 

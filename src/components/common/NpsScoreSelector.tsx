@@ -29,7 +29,7 @@ export const NpsScoreSelector: React.FC<NpsScoreSelectorProps> = ({ value, onCha
   const activeIndex = hoverIndex ?? selectedStar;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 pt-2">
       <div className="flex gap-0.5 justify-center">
         {stars.map((star) => {
           const isFilled = star <= activeIndex;
