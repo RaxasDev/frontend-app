@@ -12,7 +12,7 @@ export const merchandiseOriginsService = {
    */
   async searchSelect(params?: SearchSelectParams): Promise<SearchSelectResult> {
     const response = await apiClient.get<SearchSelectResult>('/merchandise-origins/search-select', {
-      params: { search: params?.search, pageSize: params?.pageSize ?? 20 },
+      params: { search: params?.search, pageSize: params?.pageSize ?? 20, pageNumber: params?.pageNumber },
     });
     return response.data;
   },

@@ -14,32 +14,47 @@ import {
   InvoicePurposeLabels,
   FreightModeLabels,
 } from '@/types/invoice/enums';
-import type { EmitInvoiceRecipient, EmitInvoiceItem } from '@/types';
+import type { EmitInvoiceRecipient, EmitInvoiceItem, SearchSelectParams } from '@/types';
+import { maskNCM } from '@/utils';
 import { ROUTES } from '@/config/routes';
 import RecipientForm from './components/RecipientForm';
 import InvoiceItemRow from './components/InvoiceItemRow';
 import { useInvoiceItemSearchOptions } from './hooks/useInvoiceItemSearchOptions';
 
-/**
- * Opções de tipo de operação.
- */
 const OPERATION_TYPE_OPTIONS = Object.entries(InvoiceOperationTypeLabels).map(
   ([value, label]) => ({ value, label })
 );
 
-/**
- * Opções de finalidade.
- */
 const PURPOSE_OPTIONS = Object.entries(InvoicePurposeLabels).map(
   ([value, label]) => ({ value, label })
 );
 
-/**
- * Opções de modalidade de frete.
- */
 const FREIGHT_MODE_OPTIONS = Object.entries(FreightModeLabels).map(
   ([value, label]) => ({ value, label })
 );
+
+const OPERATION_NATURE_OPTIONS = [
+  { value: 'Venda de mercadoria', label: 'Venda de mercadoria' },
+  { value: 'Venda de produção do estabelecimento', label: 'Venda de produção do estabelecimento' },
+  { value: 'Devolução de compra', label: 'Devolução de compra' },
+  { value: 'Devolução de venda', label: 'Devolução de venda' },
+  { value: 'Remessa para conserto', label: 'Remessa para conserto' },
+  { value: 'Retorno de conserto', label: 'Retorno de conserto' },
+  { value: 'Remessa para demonstração', label: 'Remessa para demonstração' },
+  { value: 'Retorno de demonstração', label: 'Retorno de demonstração' },
+  { value: 'Transferência de mercadoria', label: 'Transferência de mercadoria' },
+  { value: 'Prestação de serviço', label: 'Prestação de serviço' },
+  { value: 'Remessa para industrialização', label: 'Remessa para industrialização' },
+  { value: 'Retorno de industrialização', label: 'Retorno de industrialização' },
+  { value: 'Bonificação', label: 'Bonificação' },
+  { value: 'Amostra grátis', label: 'Amostra grátis' },
+  { value: 'Brinde', label: 'Brinde' },
+  { value: 'Compra para comercialização', label: 'Compra para comercialização' },
+  { value: 'Compra para industrialização', label: 'Compra para industrialização' },
+  { value: 'Compra para uso e consumo', label: 'Compra para uso e consumo' },
+  { value: 'Compra para ativo imobilizado', label: 'Compra para ativo imobilizado' },
+  { value: 'Simples remessa', label: 'Simples remessa' },
+];
 
 /**
  * Cria um item vazio para emissão.
@@ -80,6 +95,15 @@ const NfeCreatePage: React.FC = () => {
   const [insuranceValue, setInsuranceValue] = useState('0');
   const [otherExpensesValue, setOtherExpensesValue] = useState('0');
   const [additionalInfo, setAdditionalInfo] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [itemLabels, setItemLabels] = useState<Record<number, Record<string, string>>>({});
+
+  const handleItemLabelChange = useCallback((itemIndex: number, field: string, label: string) => {
+    setItemLabels(prev => ({
+      ...prev,
+      [itemIndex]: { ...prev[itemIndex], [field]: label },
+    }));
+  }, []);
 
   /**
    * Atualiza um campo do destinatário.
@@ -112,8 +136,8 @@ const NfeCreatePage: React.FC = () => {
   /**
    * Carrega opções de produtos para o AsyncSelect.
    */
-  const loadProductOptions = useCallback(async (search: string) => {
-    const products = await productsService.searchSelect({ search });
+  const loadProductOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams) => {
+    const products = await productsService.searchSelect({ search, pageNumber });
     products.forEach((p) => productsCacheRef.current.set(p.id, p));
     return {
       items: products.map((p) => ({ id: p.id, label: `${p.code} - ${p.description}` })),
@@ -145,22 +169,34 @@ const NfeCreatePage: React.FC = () => {
           : item
       )
     );
-  }, []);
+    if (product.ncmCode) {
+      handleItemLabelChange(index, 'ncm', maskNCM(product.ncmCode));
+    }
+  }, [handleItemLabelChange]);
 
   /**
    * Submete a emissão da NF-e.
    */
   const handleSubmit = async () => {
-    const hasInvalidItems = items.some((i) => !i.productCode || !i.productDescription || !i.ncmCode || !i.cfop || !i.quantity || !i.unitPrice);
-    if (!recipient.name || !recipient.document) {
-      setError('Preencha o nome e documento do destinatário.');
-      return;
-    }
-    if (hasInvalidItems) {
-      setError('Preencha todos os campos obrigatórios dos itens.');
+    const errors: Record<string, string> = {};
+    if (!recipient.name) errors['recipient.name'] = 'Obrigatório';
+    if (!recipient.document) errors['recipient.document'] = 'Obrigatório';
+
+    items.forEach((item, idx) => {
+      if (!item.productCode) errors[`items.${idx}.product`] = 'Obrigatório';
+      if (!item.ncmCode) errors[`items.${idx}.ncm`] = 'Obrigatório';
+      if (!item.cfop) errors[`items.${idx}.cfop`] = 'Obrigatório';
+      if (!item.quantity) errors[`items.${idx}.quantity`] = 'Obrigatório';
+      if (!item.unitPrice) errors[`items.${idx}.unitPrice`] = 'Obrigatório';
+    });
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setError('Preencha todos os campos obrigatórios.');
       return;
     }
 
+    setFieldErrors({});
     setIsSubmitting(true);
     setError(null);
 
@@ -197,7 +233,7 @@ const NfeCreatePage: React.FC = () => {
         </Button>
       }
     >
-      <div className="space-y-4">
+      <div className="space-y-4 pr-4">
         {error && (
           <div className="flex items-center gap-2 p-3 bg-destructive/10 text-destructive rounded-md">
             <AlertTriangle className="w-4 h-4" />
@@ -225,7 +261,12 @@ const NfeCreatePage: React.FC = () => {
             </div>
             <div className="space-y-2">
               <Label>Natureza da Operação *</Label>
-              <Input placeholder="Ex: Venda de mercadoria" value={operationNature} onChange={(e) => setOperationNature(e.target.value)} />
+              <Select
+                options={OPERATION_NATURE_OPTIONS}
+                value={operationNature}
+                onChange={(e) => setOperationNature(e.target.value)}
+                placeholder="Selecione a natureza..."
+              />
             </div>
           </CardContent>
         </Card>
@@ -234,7 +275,7 @@ const NfeCreatePage: React.FC = () => {
         <Card>
           <CardHeader><CardTitle>Destinatário</CardTitle></CardHeader>
           <CardContent>
-            <RecipientForm recipient={recipient} onChange={handleRecipientChange} />
+            <RecipientForm recipient={recipient} onChange={handleRecipientChange} fieldErrors={fieldErrors} />
           </CardContent>
         </Card>
 
@@ -264,6 +305,9 @@ const NfeCreatePage: React.FC = () => {
                 loadUnitOptions={loadUnitOptions}
                 loadOriginOptions={loadOriginOptions}
                 loadCestOptions={loadCestOptions}
+                labels={itemLabels[index] || {}}
+                onLabelChange={handleItemLabelChange}
+                fieldErrors={fieldErrors}
               />
             ))}
           </CardContent>
@@ -300,7 +344,7 @@ const NfeCreatePage: React.FC = () => {
         </Card>
 
         {/* Botões */}
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 overflow-hidden">
           <Button variant="outline" onClick={() => navigate(ROUTES.NFE)}>
             Cancelar
           </Button>

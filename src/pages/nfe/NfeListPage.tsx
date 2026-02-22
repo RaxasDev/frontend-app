@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, RefreshCw, AlertTriangle, FileText, Eye, Plus } from 'lucide-react';
+import { Search, RefreshCw, AlertTriangle, FileText, Eye, Plus, Hash } from 'lucide-react';
 import { PageContainer } from '@/components/layout';
 import {
   Button,
@@ -21,6 +21,7 @@ import type { Invoice } from '@/types';
 import { ROUTES } from '@/config/routes';
 import { formatDate, maskCurrency, formatCPF, formatCNPJ, onlyNumbers, toTitleCase } from '@/utils';
 import { invoiceStatusConfig, INVOICE_STATUS_OPTIONS } from './constants';
+import VoidNumberRangeModal from './components/VoidNumberRangeModal';
 
 /**
  * Tamanho padrão da página.
@@ -41,6 +42,7 @@ const NfeListPage: React.FC = () => {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [totalItems, setTotalItems] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [voidModalOpen, setVoidModalOpen] = useState(false);
 
   const debouncedSearchTerm = useDebounce(searchTerm);
 
@@ -55,6 +57,8 @@ const NfeListPage: React.FC = () => {
       const result = await invoicesService.getInvoices({
         pageNumber: currentPage,
         pageSize,
+        orderBy: sortState.column || undefined,
+        orderDescending: sortState.direction === 'desc',
         search: debouncedSearchTerm || undefined,
         invoiceStatus: statusFilter ? Number(statusFilter) as InvoiceStatusEnum : undefined,
       });
@@ -66,7 +70,7 @@ const NfeListPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, pageSize, debouncedSearchTerm, statusFilter]);
+  }, [currentPage, pageSize, debouncedSearchTerm, statusFilter, sortState]);
 
   useEffect(() => {
     loadInvoices();
@@ -75,20 +79,6 @@ const NfeListPage: React.FC = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearchTerm, statusFilter]);
-
-  const sortedInvoices = useMemo(() => {
-    if (!sortState.column || !sortState.direction) return invoices;
-
-    return [...invoices].sort((a, b) => {
-      const aValue = a[sortState.column as keyof Invoice];
-      const bValue = b[sortState.column as keyof Invoice];
-      if (aValue === bValue) return 0;
-      if (aValue === null || aValue === undefined) return 1;
-      if (bValue === null || bValue === undefined) return -1;
-      const comparison = aValue < bValue ? -1 : 1;
-      return sortState.direction === 'asc' ? comparison : -comparison;
-    });
-  }, [invoices, sortState]);
 
   const totalPages = Math.ceil(totalItems / pageSize);
 
@@ -195,6 +185,10 @@ const NfeListPage: React.FC = () => {
       description="Suas notas fiscais eletrônicas"
       actions={
         <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setVoidModalOpen(true)}>
+            <Hash className="w-4 h-4" />
+            <span className="hidden sm:inline ml-1">Inutilizar</span>
+          </Button>
           <Button variant="outline" onClick={loadInvoices} disabled={isLoading}>
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline ml-2">Atualizar</span>
@@ -234,7 +228,7 @@ const NfeListPage: React.FC = () => {
           )}
 
           <ResponsiveDataTable
-            data={sortedInvoices}
+            data={invoices}
             columns={columns}
             keyExtractor={(inv) => inv.id}
             isLoading={isLoading}
@@ -252,6 +246,12 @@ const NfeListPage: React.FC = () => {
           />
         </CardContent>
       </Card>
+
+      <VoidNumberRangeModal
+        open={voidModalOpen}
+        onOpenChange={setVoidModalOpen}
+        onSuccess={() => { setVoidModalOpen(false); loadInvoices(); }}
+      />
     </PageContainer>
   );
 };

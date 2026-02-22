@@ -37,6 +37,10 @@ export interface GetRolesParams {
   pageNumber?: number;
   /** Tamanho da página */
   pageSize?: number;
+  /** Campo de ordenacao (ex: name, code, created) */
+  orderBy?: string;
+  /** Se a ordenacao e descendente */
+  orderDescending?: boolean;
   /** Filtro por nome */
   name?: string;
   /** Filtro por status */

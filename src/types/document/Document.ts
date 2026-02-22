@@ -189,4 +189,8 @@ export interface GetFolderContentParams {
   pageNumber?: number;
   /** Tamanho da página (default: 20) */
   pageSize?: number;
+  /** Campo de ordenacao (ex: name, code, created) */
+  orderBy?: string;
+  /** Se a ordenacao e descendente */
+  orderDescending?: boolean;
 }

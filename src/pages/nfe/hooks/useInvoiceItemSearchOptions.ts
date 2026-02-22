@@ -7,7 +7,7 @@ import {
   cestCodesService,
 } from '@/services/fiscal';
 import { maskNCM } from '@/utils';
-import type { SearchSelectResult } from '@/types/common';
+import type { SearchSelectResult, SearchSelectParams } from '@/types/common';
 
 /**
  * Hook que provê funções loadOptions para AsyncSelect dos campos de itens de NF-e.
@@ -26,8 +26,8 @@ export function useInvoiceItemSearchOptions() {
   /**
    * Busca NCMs para o dropdown.
    */
-  const loadNcmOptions = useCallback(async (search: string): Promise<SearchSelectResult> => {
-    const result = await ncmsService.searchSelect({ search, pageSize: 20 });
+  const loadNcmOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await ncmsService.searchSelect({ search, pageSize: 20, pageNumber });
     return {
       ...result,
       items: result.items.map(item => {
@@ -45,8 +45,8 @@ export function useInvoiceItemSearchOptions() {
   /**
    * Busca CFOPs para o dropdown.
    */
-  const loadCfopOptions = useCallback(async (search: string): Promise<SearchSelectResult> => {
-    const result = await cfopsService.searchSelect({ search, pageSize: 20 });
+  const loadCfopOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await cfopsService.searchSelect({ search, pageSize: 20, pageNumber });
     return {
       ...result,
       items: result.items.map(item => ({
@@ -59,8 +59,8 @@ export function useInvoiceItemSearchOptions() {
   /**
    * Busca unidades de medida para o dropdown.
    */
-  const loadUnitOptions = useCallback(async (search: string): Promise<SearchSelectResult> => {
-    const result = await unitsOfMeasureService.searchSelect({ search, pageSize: 20 });
+  const loadUnitOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await unitsOfMeasureService.searchSelect({ search, pageSize: 20, pageNumber });
     return {
       ...result,
       items: result.items.map(item => ({
@@ -73,8 +73,8 @@ export function useInvoiceItemSearchOptions() {
   /**
    * Busca origens de mercadoria para o dropdown.
    */
-  const loadOriginOptions = useCallback(async (search: string): Promise<SearchSelectResult> => {
-    const result = await merchandiseOriginsService.searchSelect({ search, pageSize: 20 });
+  const loadOriginOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await merchandiseOriginsService.searchSelect({ search, pageSize: 20, pageNumber });
     return {
       ...result,
       items: result.items.map(item => ({
@@ -87,8 +87,8 @@ export function useInvoiceItemSearchOptions() {
   /**
    * Busca códigos CEST para o dropdown.
    */
-  const loadCestOptions = useCallback(async (search: string): Promise<SearchSelectResult> => {
-    const result = await cestCodesService.searchSelect({ search, pageSize: 20 });
+  const loadCestOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await cestCodesService.searchSelect({ search, pageSize: 20, pageNumber });
     return {
       ...result,
       items: result.items.map(item => ({

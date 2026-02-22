@@ -22,9 +22,8 @@ import { ROUTES } from '@/config/routes';
 import { maskCurrency, maskNCM, toTitleCase } from '@/utils';
 import { DEFAULT_PAGE_SIZE } from '@/constants/pagination';
 
-
 /**
- * Página de listagem de produtos (Portal do Cliente).
+ * Página de listagem de produtos do portal do cliente.
  */
 const ProductsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -45,9 +44,6 @@ const ProductsPage: React.FC = () => {
 
   const debouncedSearchTerm = useDebounce(searchTerm);
 
-  /**
-   * Carrega os produtos da API.
-   */
   const loadProducts = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -57,6 +53,8 @@ const ProductsPage: React.FC = () => {
         pageNumber: currentPage,
         pageSize,
         search: debouncedSearchTerm || undefined,
+        orderBy: sortState.column || undefined,
+        orderDescending: sortState.direction === 'desc',
       });
 
       setProducts(result.items);
@@ -66,34 +64,11 @@ const ProductsPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, pageSize, debouncedSearchTerm]);
+  }, [currentPage, pageSize, debouncedSearchTerm, sortState]);
 
-  useEffect(() => {
-    loadProducts();
-  }, [loadProducts]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [debouncedSearchTerm]);
-
-  /**
-   * Ordena os produtos localmente.
-   */
-  const sortedProducts = useMemo(() => {
-    if (!sortState.column || !sortState.direction) return products;
-
-    return [...products].sort((a, b) => {
-      const aValue = a[sortState.column as keyof Product];
-      const bValue = b[sortState.column as keyof Product];
-
-      if (aValue === bValue) return 0;
-      if (aValue === null || aValue === undefined) return 1;
-      if (bValue === null || bValue === undefined) return -1;
-
-      const comparison = aValue < bValue ? -1 : 1;
-      return sortState.direction === 'asc' ? comparison : -comparison;
-    });
-  }, [products, sortState]);
+  useEffect(() => { loadProducts(); }, [loadProducts]);
+  useEffect(() => { setCurrentPage(1); }, [debouncedSearchTerm]);
+  useEffect(() => { setCurrentPage(1); }, [sortState]);
 
   const totalPages = Math.ceil(totalItems / pageSize);
 
@@ -273,7 +248,7 @@ const ProductsPage: React.FC = () => {
           )}
 
           <ResponsiveDataTable
-            data={sortedProducts}
+            data={products}
             columns={columns}
             keyExtractor={(product) => product.id}
             isLoading={isLoading}

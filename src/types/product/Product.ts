@@ -60,6 +60,10 @@ export interface ProductFiscalConfig {
 export interface GetProductsParams {
   pageNumber?: number;
   pageSize?: number;
+  /** Campo de ordenacao (ex: name, code, created) */
+  orderBy?: string;
+  /** Se a ordenacao e descendente */
+  orderDescending?: boolean;
   search?: string;
   productType?: ProductTypeEnum;
 }

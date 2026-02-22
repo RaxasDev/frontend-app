@@ -178,6 +178,10 @@ export interface NotificationSearchParams {
   pageNumber?: number;
   /** Tamanho da página */
   pageSize?: number;
+  /** Campo de ordenacao (ex: name, code, created) */
+  orderBy?: string;
+  /** Se a ordenacao e descendente */
+  orderDescending?: boolean;
   /** Filtrar apenas não lidas */
   unreadOnly?: boolean;
   /** Filtrar por tipo */

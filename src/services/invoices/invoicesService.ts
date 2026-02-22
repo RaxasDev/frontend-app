@@ -8,6 +8,7 @@ import type {
   EmitInvoiceResult,
   CancelInvoiceRequest,
   CorrectionLetterRequest,
+  VoidNumberRangeRequest,
 } from '@/types';
 import type { InvoiceFileTypeEnum } from '@/types/invoice/enums';
 
@@ -33,6 +34,8 @@ export const invoicesService = {
       params: {
         pageNumber: params?.pageNumber ?? 1,
         pageSize: params?.pageSize ?? 10,
+        orderBy: params?.orderBy || undefined,
+        orderDescending: params?.orderDescending,
         search: params?.search || undefined,
         invoiceStatus: params?.invoiceStatus,
       },
@@ -76,6 +79,14 @@ export const invoicesService = {
    */
   async emitCorrectionLetter(id: string, data: CorrectionLetterRequest): Promise<void> {
     await apiClient.post(`${INVOICES_ENDPOINTS.BASE}/${id}/correction-letter`, data);
+  },
+
+  /**
+   * Inutiliza uma faixa de numeração de NF-e.
+   * @param data - Dados da inutilização
+   */
+  async voidNumberRange(data: VoidNumberRangeRequest): Promise<void> {
+    await apiClient.post(`${INVOICES_ENDPOINTS.BASE}/void-range`, data);
   },
 
   /**

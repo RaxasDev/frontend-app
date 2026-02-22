@@ -159,6 +159,10 @@ export interface InvoiceFile {
 export interface GetInvoicesParams {
   pageNumber?: number;
   pageSize?: number;
+  /** Campo de ordenacao (ex: name, code, created) */
+  orderBy?: string;
+  /** Se a ordenacao e descendente */
+  orderDescending?: boolean;
   search?: string;
   invoiceStatus?: InvoiceStatusEnum;
 }
@@ -236,4 +240,16 @@ export interface CancelInvoiceRequest {
  */
 export interface CorrectionLetterRequest {
   correctionText: string;
+}
+
+/**
+ * Request para inutilização de numeração.
+ */
+export interface VoidNumberRangeRequest {
+  tenantId: string;
+  customerId?: string;
+  series: number;
+  startNumber: number;
+  endNumber: number;
+  justification: string;
 }

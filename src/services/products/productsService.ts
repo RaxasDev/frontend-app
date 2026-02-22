@@ -30,6 +30,8 @@ export const productsService = {
       params: {
         pageNumber: params?.pageNumber ?? 1,
         pageSize: params?.pageSize ?? 10,
+        orderBy: params?.orderBy || undefined,
+        orderDescending: params?.orderDescending,
         search: params?.search || undefined,
         productType: params?.productType,
       },
@@ -71,11 +73,12 @@ export const productsService = {
    * @param params - Parâmetros de busca
    * @returns Lista de itens para select
    */
-  async searchSelect(params?: { search?: string; pageSize?: number }): Promise<ProductSearchSelectItem[]> {
+  async searchSelect(params?: { search?: string; pageSize?: number; pageNumber?: number }): Promise<ProductSearchSelectItem[]> {
     const response = await apiClient.get<ProductSearchSelectItem[]>(`${PRODUCTS_ENDPOINTS.BASE}/search-select`, {
       params: {
         search: params?.search || undefined,
         pageSize: params?.pageSize ?? 20,
+        pageNumber: params?.pageNumber ?? 1,
       },
     });
     return response.data;

@@ -12,6 +12,8 @@ export interface InputProps
   rightIcon?: React.ReactNode;
   /** Callback para clique no ícone direito */
   onRightIconClick?: () => void;
+  /** Mensagem de erro para exibir abaixo do input */
+  error?: string;
 }
 
 /**
@@ -19,7 +21,7 @@ export interface InputProps
  * Possui transições suaves e focus ring customizado.
  */
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, leftIcon, rightIcon, onRightIconClick, ...props }, ref) => {
+  ({ className, type, leftIcon, rightIcon, onRightIconClick, error, ...props }, ref) => {
     return (
       <div className="relative w-full">
         {leftIcon && (
@@ -37,6 +39,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             'disabled:cursor-not-allowed disabled:opacity-50',
             leftIcon && 'pl-11',
             rightIcon && 'pr-11',
+            error && 'border-destructive focus-visible:ring-destructive',
             className
           )}
           ref={ref}
@@ -50,6 +53,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           >
             {rightIcon}
           </button>
+        )}
+        {error && (
+          <p className="text-xs text-destructive mt-1">{error}</p>
         )}
       </div>
     );

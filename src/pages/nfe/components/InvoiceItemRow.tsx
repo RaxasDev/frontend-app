@@ -1,23 +1,23 @@
 import { Trash2 } from 'lucide-react';
 import { Button, Input, Label, AsyncSelect } from '@/components/ui';
 import type { EmitInvoiceItem } from '@/types';
-import type { SearchSelectResult } from '@/types/common';
+import type { SearchSelectResult, SearchSelectItem, SearchSelectParams } from '@/types/common';
 
-/**
- * Props de uma linha de item da NF-e.
- */
 interface InvoiceItemRowProps {
   item: EmitInvoiceItem;
   index: number;
   onChange: (index: number, field: keyof EmitInvoiceItem, value: string | number) => void;
   onRemove: (index: number) => void;
   onProductSelect: (index: number, productId: string) => void;
-  loadProductOptions: (search: string) => Promise<SearchSelectResult>;
-  loadNcmOptions: (search: string) => Promise<SearchSelectResult>;
-  loadCfopOptions: (search: string) => Promise<SearchSelectResult>;
-  loadUnitOptions: (search: string) => Promise<SearchSelectResult>;
-  loadOriginOptions: (search: string) => Promise<SearchSelectResult>;
-  loadCestOptions: (search: string) => Promise<SearchSelectResult>;
+  loadProductOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  loadNcmOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  loadCfopOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  loadUnitOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  loadOriginOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  loadCestOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  labels?: Record<string, string>;
+  onLabelChange?: (index: number, field: string, label: string) => void;
+  fieldErrors?: Record<string, string>;
 }
 
 /**
@@ -35,7 +35,21 @@ const InvoiceItemRow: React.FC<InvoiceItemRowProps> = ({
   loadUnitOptions,
   loadOriginOptions,
   loadCestOptions,
+  labels = {},
+  onLabelChange,
+  fieldErrors = {},
 }) => {
+  const errorKey = (field: string) => `items.${index}.${field}`;
+
+  const handleAsyncChange = (field: keyof EmitInvoiceItem, labelKey: string) =>
+    (value: string | null, selectedItem: SearchSelectItem | null) => {
+      const isNumeric = field === 'cfop' || field === 'merchandiseOrigin';
+      onChange(index, field, isNumeric ? (Number(value) || 0) : (value ?? ''));
+      if (selectedItem && onLabelChange) {
+        onLabelChange(index, labelKey, selectedItem.label);
+      }
+    };
+
   return (
     <div className="p-4 rounded-lg border border-border space-y-3">
       <div className="flex items-center justify-between">
@@ -52,14 +66,15 @@ const InvoiceItemRow: React.FC<InvoiceItemRowProps> = ({
             loadOptions={loadProductOptions}
             value={item.productId ?? ''}
             onChange={(value) => {
-              if (value) {
-                onProductSelect(index, value);
-              }
+              if (value) onProductSelect(index, value);
             }}
             placeholder="Buscar produto cadastrado..."
             searchPlaceholder="Código ou descrição..."
             initialOption={item.productId ? { id: item.productId, label: `${item.productCode} - ${item.productDescription}` } : undefined}
           />
+          {fieldErrors[errorKey('product')] && (
+            <p className="text-xs text-destructive">{fieldErrors[errorKey('product')]}</p>
+          )}
         </div>
       </div>
 
@@ -69,32 +84,38 @@ const InvoiceItemRow: React.FC<InvoiceItemRowProps> = ({
           <AsyncSelect
             loadOptions={loadNcmOptions}
             value={item.ncmCode}
-            onChange={(code) => onChange(index, 'ncmCode', code ?? '')}
+            onChange={handleAsyncChange('ncmCode', 'ncm')}
             placeholder="Buscar NCM..."
             searchPlaceholder="Código ou descrição..."
-            initialOption={item.ncmCode ? { id: item.ncmCode, label: item.ncmCode } : undefined}
+            initialOption={item.ncmCode ? { id: item.ncmCode, label: labels.ncm || item.ncmCode } : undefined}
           />
+          {fieldErrors[errorKey('ncm')] && (
+            <p className="text-xs text-destructive">{fieldErrors[errorKey('ncm')]}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label>CFOP *</Label>
           <AsyncSelect
             loadOptions={loadCfopOptions}
             value={String(item.cfop || '')}
-            onChange={(code) => onChange(index, 'cfop', Number(code) || 0)}
+            onChange={handleAsyncChange('cfop', 'cfop')}
             placeholder="Buscar CFOP..."
             searchPlaceholder="Código ou descrição..."
-            initialOption={item.cfop ? { id: String(item.cfop), label: String(item.cfop) } : undefined}
+            initialOption={item.cfop ? { id: String(item.cfop), label: labels.cfop || String(item.cfop) } : undefined}
           />
+          {fieldErrors[errorKey('cfop')] && (
+            <p className="text-xs text-destructive">{fieldErrors[errorKey('cfop')]}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label>Unidade *</Label>
           <AsyncSelect
             loadOptions={loadUnitOptions}
             value={item.unitOfMeasure}
-            onChange={(code) => onChange(index, 'unitOfMeasure', code ?? '')}
+            onChange={handleAsyncChange('unitOfMeasure', 'unit')}
             placeholder="Buscar..."
             searchPlaceholder="Código ou descrição..."
-            initialOption={item.unitOfMeasure ? { id: item.unitOfMeasure, label: item.unitOfMeasure } : undefined}
+            initialOption={item.unitOfMeasure ? { id: item.unitOfMeasure, label: labels.unit || item.unitOfMeasure } : undefined}
           />
         </div>
         <div className="space-y-2">
@@ -102,10 +123,10 @@ const InvoiceItemRow: React.FC<InvoiceItemRowProps> = ({
           <AsyncSelect
             loadOptions={loadOriginOptions}
             value={String(item.merchandiseOrigin)}
-            onChange={(code) => onChange(index, 'merchandiseOrigin', Number(code) || 0)}
+            onChange={handleAsyncChange('merchandiseOrigin', 'origin')}
             placeholder="Buscar..."
             searchPlaceholder="Código ou descrição..."
-            initialOption={{ id: String(item.merchandiseOrigin), label: String(item.merchandiseOrigin) }}
+            initialOption={{ id: String(item.merchandiseOrigin), label: labels.origin || String(item.merchandiseOrigin) }}
           />
         </div>
       </div>
@@ -120,6 +141,7 @@ const InvoiceItemRow: React.FC<InvoiceItemRowProps> = ({
             placeholder="0"
             value={item.quantity || ''}
             onChange={(e) => onChange(index, 'quantity', parseFloat(e.target.value) || 0)}
+            error={fieldErrors[errorKey('quantity')]}
           />
         </div>
         <div className="space-y-2">
@@ -131,6 +153,7 @@ const InvoiceItemRow: React.FC<InvoiceItemRowProps> = ({
             placeholder="0,00"
             value={item.unitPrice || ''}
             onChange={(e) => onChange(index, 'unitPrice', parseFloat(e.target.value) || 0)}
+            error={fieldErrors[errorKey('unitPrice')]}
           />
         </div>
         <div className="space-y-2">
@@ -149,10 +172,10 @@ const InvoiceItemRow: React.FC<InvoiceItemRowProps> = ({
           <AsyncSelect
             loadOptions={loadCestOptions}
             value={item.cestCode ?? ''}
-            onChange={(code) => onChange(index, 'cestCode', code ?? '')}
+            onChange={handleAsyncChange('cestCode', 'cest')}
             placeholder="Buscar CEST..."
             searchPlaceholder="Código ou descrição..."
-            initialOption={item.cestCode ? { id: item.cestCode, label: item.cestCode } : undefined}
+            initialOption={item.cestCode ? { id: item.cestCode, label: labels.cest || item.cestCode } : undefined}
           />
         </div>
       </div>

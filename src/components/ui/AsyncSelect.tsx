@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { cn } from '@/utils';
 import { ChevronDown, Check, Search, Loader2 } from 'lucide-react';
 import { useDebounce } from '@/hooks';
-import type { SearchSelectItem, SearchSelectResult } from '@/types';
+import type { SearchSelectItem, SearchSelectResult, SearchSelectParams } from '@/types';
 
 /**
  * Props do componente AsyncSelect.
@@ -12,7 +12,7 @@ export interface AsyncSelectProps {
   /** ID do componente */
   id?: string;
   /** Função para buscar opções no servidor (com paginação opcional) */
-  loadOptions: (search: string, pageNumber?: number) => Promise<SearchSelectResult>;
+  loadOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
   /** Valor selecionado (id) */
   value?: string;
   /** Callback quando valor muda */
@@ -179,7 +179,7 @@ const AsyncSelect = React.forwardRef<HTMLDivElement, AsyncSelectProps>(
         }
 
         try {
-          const result = await loadOptions(debouncedSearch, currentPage);
+          const result = await loadOptions({ search: debouncedSearch, pageNumber: currentPage });
           if (cancelled) return;
 
           if (currentPage === 1) {
