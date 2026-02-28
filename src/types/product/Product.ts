@@ -113,4 +113,27 @@ export interface UpdateProductRequest {
   salePrice?: number;
   costPrice?: number;
   barcode?: string;
+  fiscalConfig?: UpdateProductFiscalConfigRequest;
+}
+
+/**
+ * Request para atualização da configuração fiscal do produto.
+ */
+export interface UpdateProductFiscalConfigRequest {
+  internalSaleCfop?: number;
+  interstateSaleCfop?: number;
+  icmsCst?: string;
+  icmsCsosn?: string;
+  icmsRate?: number;
+  icmsBaseReduction?: number;
+  icmsStRate?: number;
+  icmsStMva?: number;
+  ipiCst?: string;
+  ipiRate?: number;
+  ipiFrameworkCode?: string;
+  pisCst?: string;
+  pisRate?: number;
+  cofinsCst?: string;
+  cofinsRate?: number;
+  isTaxExempt?: boolean;
 }

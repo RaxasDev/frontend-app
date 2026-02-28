@@ -25,3 +25,30 @@ export const productSchema = z.object({
  * Tipo inferido do schema de produto.
  */
 export type ProductFormData = z.infer<typeof productSchema>;
+
+/**
+ * Schema de validação para configuração fiscal do produto.
+ */
+export const productFiscalConfigSchema = z.object({
+  internalSaleCfop: z.string().optional().or(z.literal('')),
+  interstateSaleCfop: z.string().optional().or(z.literal('')),
+  icmsCst: z.string().optional().or(z.literal('')),
+  icmsCsosn: z.string().optional().or(z.literal('')),
+  icmsRate: z.string().optional().or(z.literal('')),
+  icmsBaseReduction: z.string().optional().or(z.literal('')),
+  icmsStRate: z.string().optional().or(z.literal('')),
+  icmsStMva: z.string().optional().or(z.literal('')),
+  ipiCst: z.string().optional().or(z.literal('')),
+  ipiRate: z.string().optional().or(z.literal('')),
+  ipiFrameworkCode: z.string().optional().or(z.literal('')),
+  pisCst: z.string().optional().or(z.literal('')),
+  pisRate: z.string().optional().or(z.literal('')),
+  cofinsCst: z.string().optional().or(z.literal('')),
+  cofinsRate: z.string().optional().or(z.literal('')),
+  isTaxExempt: z.boolean().default(false),
+});
+
+/**
+ * Tipo inferido do schema de config fiscal.
+ */
+export type ProductFiscalConfigFormData = z.infer<typeof productFiscalConfigSchema>;

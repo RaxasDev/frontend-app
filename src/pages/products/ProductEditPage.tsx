@@ -1,17 +1,18 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, Save, AlertTriangle } from 'lucide-react';
 import { PageContainer } from '@/components/layout';
-import { Button, Card, CardContent, CardHeader, CardTitle, Input, Select, Label, AsyncSelect, MaskedInput } from '@/components/ui';
+import { Button, Card, CardContent } from '@/components/ui';
 import { productsService } from '@/services/products';
 import { ROUTES } from '@/config/routes';
-import { productSchema, type ProductFormData } from '@/schemas';
+import { productSchema, productFiscalConfigSchema } from '@/schemas';
 import type { ProductDetail } from '@/types';
 import { maskNCM } from '@/utils';
-import { PRODUCT_TYPE_OPTIONS } from './constants';
+import ProductAccordionFormSections from './components/ProductAccordionFormSections';
 import { useProductSearchOptions } from './hooks/useProductSearchOptions';
+import type { ProductEditViewFormData } from './types';
 
 /**
  * Página de edição de produto (Portal do Cliente).
@@ -23,10 +24,48 @@ const ProductEditPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [product, setProduct] = useState<ProductDetail | null>(null);
-  const { loadNcmOptions, loadCestOptions, loadUnitOptions, loadMerchandiseOriginOptions } = useProductSearchOptions();
+  const [showProductData, setShowProductData] = useState(true);
+  const [showFiscalConfig, setShowFiscalConfig] = useState(true);
+  const { loadNcmOptions, loadCestOptions, loadCfopOptions, loadUnitOptions, loadMerchandiseOriginOptions } = useProductSearchOptions();
 
-  const { register, handleSubmit, reset, control, formState: { errors } } = useForm<ProductFormData>({
-    resolver: zodResolver(productSchema),
+  const editSchema = useMemo(
+    () => productSchema.extend({ fiscalConfig: productFiscalConfigSchema }),
+    []
+  );
+
+  const { register, handleSubmit, reset, control, formState: { errors } } = useForm<ProductEditViewFormData>({
+    resolver: zodResolver(editSchema),
+    defaultValues: {
+      code: '',
+      description: '',
+      shortDescription: '',
+      ncmCode: '',
+      cestCode: '',
+      unitOfMeasureId: '',
+      merchandiseOriginId: '',
+      productType: 0,
+      salePrice: '',
+      costPrice: '',
+      barcode: '',
+      fiscalConfig: {
+        internalSaleCfop: '',
+        interstateSaleCfop: '',
+        icmsCst: '',
+        icmsCsosn: '',
+        icmsRate: '',
+        icmsBaseReduction: '',
+        icmsStRate: '',
+        icmsStMva: '',
+        ipiCst: '',
+        ipiRate: '',
+        ipiFrameworkCode: '',
+        pisCst: '',
+        pisRate: '',
+        cofinsCst: '',
+        cofinsRate: '',
+        isTaxExempt: false,
+      },
+    },
   });
 
   /**
@@ -38,19 +77,37 @@ const ProductEditPage: React.FC = () => {
     try {
       const data = await productsService.getProductById(id);
       setProduct(data);
-       reset({
-         code: data.code,
-         description: data.description,
-         shortDescription: data.shortDescription ?? '',
-         ncmCode: data.ncmCode,
-         cestCode: data.cestCode ?? '',
-         unitOfMeasureId: data.unitOfMeasureId,
-         merchandiseOriginId: data.merchandiseOriginId,
-         productType: data.productType,
-         salePrice: data.salePrice != null ? String(Math.round(data.salePrice * 100)) : '',
-         costPrice: data.costPrice != null ? String(Math.round(data.costPrice * 100)) : '',
-         barcode: data.barcode ?? '',
-       });
+      reset({
+        code: data.code,
+        description: data.description,
+        shortDescription: data.shortDescription ?? '',
+        ncmCode: data.ncmCode,
+        cestCode: data.cestCode ?? '',
+        unitOfMeasureId: data.unitOfMeasureId,
+        merchandiseOriginId: data.merchandiseOriginId,
+        productType: data.productType,
+        salePrice: data.salePrice != null ? String(Math.round(data.salePrice * 100)) : '',
+        costPrice: data.costPrice != null ? String(Math.round(data.costPrice * 100)) : '',
+        barcode: data.barcode ?? '',
+        fiscalConfig: {
+          internalSaleCfop: data.fiscalConfig?.internalSaleCfop != null ? String(data.fiscalConfig.internalSaleCfop) : '',
+          interstateSaleCfop: data.fiscalConfig?.interstateSaleCfop != null ? String(data.fiscalConfig.interstateSaleCfop) : '',
+          icmsCst: data.fiscalConfig?.icmsCst ?? '',
+          icmsCsosn: data.fiscalConfig?.icmsCsosn ?? '',
+          icmsRate: data.fiscalConfig?.icmsRate != null ? String(data.fiscalConfig.icmsRate) : '',
+          icmsBaseReduction: data.fiscalConfig?.icmsBaseReduction != null ? String(data.fiscalConfig.icmsBaseReduction) : '',
+          icmsStRate: data.fiscalConfig?.icmsStRate != null ? String(data.fiscalConfig.icmsStRate) : '',
+          icmsStMva: data.fiscalConfig?.icmsStMva != null ? String(data.fiscalConfig.icmsStMva) : '',
+          ipiCst: data.fiscalConfig?.ipiCst ?? '',
+          ipiRate: data.fiscalConfig?.ipiRate != null ? String(data.fiscalConfig.ipiRate) : '',
+          ipiFrameworkCode: data.fiscalConfig?.ipiFrameworkCode ?? '',
+          pisCst: data.fiscalConfig?.pisCst ?? '',
+          pisRate: data.fiscalConfig?.pisRate != null ? String(data.fiscalConfig.pisRate) : '',
+          cofinsCst: data.fiscalConfig?.cofinsCst ?? '',
+          cofinsRate: data.fiscalConfig?.cofinsRate != null ? String(data.fiscalConfig.cofinsRate) : '',
+          isTaxExempt: data.fiscalConfig?.isTaxExempt ?? false,
+        },
+      });
     } catch {
       navigate(ROUTES.PRODUCTS);
     } finally {
@@ -81,27 +138,64 @@ const ProductEditPage: React.FC = () => {
   );
 
   /**
+   * Helpers para converter valores do form para o payload da API.
+   */
+  const parseOptionalNumber = (value: string | undefined): number | undefined => {
+    const normalized = (value ?? '').trim();
+    if (!normalized) return undefined;
+    const parsed = Number(normalized.replace(',', '.'));
+    return Number.isNaN(parsed) ? undefined : parsed;
+  };
+
+  const toOptionalText = (value: string | undefined): string | undefined => {
+    const normalized = (value ?? '').trim();
+    return normalized || undefined;
+  };
+
+  /**
    * Submete o formulário de atualização.
    */
-  const onSubmit = async (data: ProductFormData) => {
+  const onSubmit = async (data: ProductEditViewFormData) => {
     if (!id) return;
 
     setIsSubmitting(true);
     setError(null);
 
     try {
-       await productsService.updateProduct(id, {
-         description: data.description,
-         shortDescription: data.shortDescription || undefined,
-         ncmCode: data.ncmCode,
-         cestCode: data.cestCode || undefined,
-         unitOfMeasureId: data.unitOfMeasureId,
-         merchandiseOriginId: data.merchandiseOriginId,
-         productType: Number(data.productType),
-         salePrice: data.salePrice ? Number(data.salePrice) / 100 : undefined,
-         costPrice: data.costPrice ? Number(data.costPrice) / 100 : undefined,
-         barcode: data.barcode || undefined,
-       });
+      const fiscalPayload = {
+        internalSaleCfop: parseOptionalNumber(data.fiscalConfig.internalSaleCfop),
+        interstateSaleCfop: parseOptionalNumber(data.fiscalConfig.interstateSaleCfop),
+        icmsCst: toOptionalText(data.fiscalConfig.icmsCst),
+        icmsCsosn: toOptionalText(data.fiscalConfig.icmsCsosn),
+        icmsRate: parseOptionalNumber(data.fiscalConfig.icmsRate),
+        icmsBaseReduction: parseOptionalNumber(data.fiscalConfig.icmsBaseReduction),
+        icmsStRate: parseOptionalNumber(data.fiscalConfig.icmsStRate),
+        icmsStMva: parseOptionalNumber(data.fiscalConfig.icmsStMva),
+        ipiCst: toOptionalText(data.fiscalConfig.ipiCst),
+        ipiRate: parseOptionalNumber(data.fiscalConfig.ipiRate),
+        ipiFrameworkCode: toOptionalText(data.fiscalConfig.ipiFrameworkCode),
+        pisCst: toOptionalText(data.fiscalConfig.pisCst),
+        pisRate: parseOptionalNumber(data.fiscalConfig.pisRate),
+        cofinsCst: toOptionalText(data.fiscalConfig.cofinsCst),
+        cofinsRate: parseOptionalNumber(data.fiscalConfig.cofinsRate),
+        isTaxExempt: data.fiscalConfig.isTaxExempt ? true : undefined,
+      };
+
+      const hasFiscalData = Object.values(fiscalPayload).some((value) => value !== undefined);
+
+      await productsService.updateProduct(id, {
+        description: data.description,
+        shortDescription: data.shortDescription || undefined,
+        ncmCode: data.ncmCode,
+        cestCode: data.cestCode || undefined,
+        unitOfMeasureId: data.unitOfMeasureId,
+        merchandiseOriginId: data.merchandiseOriginId,
+        productType: Number(data.productType),
+        salePrice: data.salePrice ? Number(data.salePrice) / 100 : undefined,
+        costPrice: data.costPrice ? Number(data.costPrice) / 100 : undefined,
+        barcode: data.barcode || undefined,
+        fiscalConfig: hasFiscalData ? fiscalPayload : undefined,
+      });
 
       navigate(`${ROUTES.PRODUCTS}/view/${id}`);
     } catch {
@@ -141,159 +235,34 @@ const ProductEditPage: React.FC = () => {
         )}
 
         <Card>
-          <CardHeader><CardTitle>Dados do Produto</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="code">Código</Label>
-                <Input id="code" {...register('code')} disabled />
-                {errors.code?.message && <span className="text-xs text-destructive">{errors.code.message}</span>}
-              </div>
-              <div className="space-y-2">
-                <Label>Tipo *</Label>
-                <Controller
-                  name="productType"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      options={PRODUCT_TYPE_OPTIONS}
-                      value={String(field.value)}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                    />
-                  )}
-                />
-                {errors.productType?.message && <span className="text-xs text-destructive">{errors.productType.message}</span>}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="description">Descrição *</Label>
-              <Input id="description" {...register('description')} />
-              {errors.description?.message && <span className="text-xs text-destructive">{errors.description.message}</span>}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="shortDescription">Descrição Resumida</Label>
-              <Input id="shortDescription" {...register('shortDescription')} />
-              {errors.shortDescription?.message && <span className="text-xs text-destructive">{errors.shortDescription.message}</span>}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label>NCM *</Label>
-                <Controller
-                  name="ncmCode"
-                  control={control}
-                  render={({ field }) => (
-                    <AsyncSelect
-                      loadOptions={loadNcmOptions}
-                      value={field.value}
-                      onChange={(code) => field.onChange(code ?? '')}
-                      placeholder="Buscar NCM..."
-                      searchPlaceholder="Digite o código ou descrição..."
-                      initialOption={ncmInitialOption}
-                    />
-                  )}
-                />
-                {errors.ncmCode?.message && <span className="text-xs text-destructive">{errors.ncmCode.message}</span>}
-              </div>
-              <div className="space-y-2">
-                <Label>CEST</Label>
-                <Controller
-                  name="cestCode"
-                  control={control}
-                  render={({ field }) => (
-                    <AsyncSelect
-                      loadOptions={loadCestOptions}
-                      value={field.value}
-                      onChange={(code) => field.onChange(code ?? '')}
-                      placeholder="Buscar CEST..."
-                      searchPlaceholder="Digite o código ou descrição..."
-                      initialOption={cestInitialOption}
-                    />
-                  )}
-                />
-                {errors.cestCode?.message && <span className="text-xs text-destructive">{errors.cestCode.message}</span>}
-              </div>
-              <div className="space-y-2">
-                <Label>Unidade *</Label>
-                <Controller
-                  name="unitOfMeasureId"
-                  control={control}
-                  render={({ field }) => (
-                    <AsyncSelect
-                      loadOptions={loadUnitOptions}
-                      value={field.value}
-                      onChange={(id) => field.onChange(id ?? '')}
-                      placeholder="Buscar unidade..."
-                      searchPlaceholder="Digite o código ou descrição..."
-                      initialOption={unitInitialOption}
-                    />
-                  )}
-                />
-                {errors.unitOfMeasureId?.message && <span className="text-xs text-destructive">{errors.unitOfMeasureId.message}</span>}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Origem da Mercadoria *</Label>
-              <Controller
-                name="merchandiseOriginId"
-                control={control}
-                render={({ field }) => (
-                  <AsyncSelect
-                    loadOptions={loadMerchandiseOriginOptions}
-                    value={field.value}
-                    onChange={(id) => field.onChange(id ?? '')}
-                    placeholder="Buscar origem..."
-                    searchPlaceholder="Digite o código ou descrição..."
-                    initialOption={merchandiseOriginInitialOption}
-                  />
-                )}
-              />
-              {errors.merchandiseOriginId?.message && <span className="text-xs text-destructive">{errors.merchandiseOriginId.message}</span>}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Preço de Venda</Label>
-                <Controller
-                  name="salePrice"
-                  control={control}
-                  render={({ field }) => (
-                    <MaskedInput
-                      mask="currency"
-                      value={field.value}
-                      onChange={field.onChange}
-                      placeholder="R$ 0,00"
-                    />
-                  )}
-                />
-                {errors.salePrice?.message && <span className="text-xs text-destructive">{errors.salePrice.message}</span>}
-              </div>
-              <div className="space-y-2">
-                <Label>Preço de Custo</Label>
-                <Controller
-                  name="costPrice"
-                  control={control}
-                  render={({ field }) => (
-                    <MaskedInput
-                      mask="currency"
-                      value={field.value}
-                      onChange={field.onChange}
-                      placeholder="R$ 0,00"
-                    />
-                  )}
-                />
-                {errors.costPrice?.message && <span className="text-xs text-destructive">{errors.costPrice.message}</span>}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="barcode">Código de Barras</Label>
-              <Input id="barcode" maxLength={14} {...register('barcode')} />
-              {errors.barcode?.message && <span className="text-xs text-destructive">{errors.barcode.message}</span>}
-            </div>
+          <CardContent className="space-y-6 p-6">
+            <ProductAccordionFormSections
+              control={control}
+              register={register}
+              errors={errors}
+              isReadOnly={false}
+              showProductData={showProductData}
+              showFiscalConfig={showFiscalConfig}
+              onToggleProductData={() => setShowProductData((prev) => !prev)}
+              onToggleFiscalConfig={() => setShowFiscalConfig((prev) => !prev)}
+              loadNcmOptions={loadNcmOptions}
+              loadCestOptions={loadCestOptions}
+              loadCfopOptions={loadCfopOptions}
+              loadUnitOptions={loadUnitOptions}
+              loadMerchandiseOriginOptions={loadMerchandiseOriginOptions}
+              initialOptions={{
+                ncm: ncmInitialOption,
+                cest: cestInitialOption,
+                unit: unitInitialOption,
+                merchandiseOrigin: merchandiseOriginInitialOption,
+                internalSaleCfop: product?.fiscalConfig?.internalSaleCfop != null
+                  ? { id: String(product.fiscalConfig.internalSaleCfop), label: String(product.fiscalConfig.internalSaleCfop) }
+                  : undefined,
+                interstateSaleCfop: product?.fiscalConfig?.interstateSaleCfop != null
+                  ? { id: String(product.fiscalConfig.interstateSaleCfop), label: String(product.fiscalConfig.interstateSaleCfop) }
+                  : undefined,
+              }}
+            />
           </CardContent>
         </Card>
 

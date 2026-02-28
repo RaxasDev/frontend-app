@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { ncmsService, cestCodesService, unitsOfMeasureService, merchandiseOriginsService } from '@/services/fiscal';
+import { ncmsService, cestCodesService, cfopsService, unitsOfMeasureService, merchandiseOriginsService } from '@/services/fiscal';
 import { maskNCM } from '@/utils';
 import type { SearchSelectResult, SearchSelectParams } from '@/types/common';
 
@@ -82,5 +82,20 @@ export function useProductSearchOptions() {
     };
   }, []);
 
-  return { loadNcmOptions, loadCestOptions, loadUnitOptions, loadMerchandiseOriginOptions };
+  /**
+   * Busca CFOPs para o dropdown.
+   * Retorna o código numérico do CFOP como valor.
+   */
+  const loadCfopOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await cfopsService.searchSelect({ search, pageSize: 20, pageNumber });
+    return {
+      ...result,
+      items: result.items.map(item => ({
+        id: extractCode(item.label),
+        label: item.label,
+      })),
+    };
+  }, []);
+
+  return { loadNcmOptions, loadCestOptions, loadCfopOptions, loadUnitOptions, loadMerchandiseOriginOptions };
 }
