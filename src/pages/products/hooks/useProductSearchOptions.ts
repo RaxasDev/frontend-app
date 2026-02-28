@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { ncmsService, cestCodesService, cfopsService, unitsOfMeasureService, merchandiseOriginsService } from '@/services/fiscal';
+import { ncmsService, cestCodesService, cfopsService, unitsOfMeasureService, merchandiseOriginsService, cstsService, csosnsService } from '@/services/fiscal';
 import { maskNCM } from '@/utils';
 import type { SearchSelectResult, SearchSelectParams } from '@/types/common';
 
@@ -97,5 +97,52 @@ export function useProductSearchOptions() {
     };
   }, []);
 
-  return { loadNcmOptions, loadCestOptions, loadCfopOptions, loadUnitOptions, loadMerchandiseOriginOptions };
+  /**
+   * Busca CSTs do ICMS para o dropdown.
+   */
+  const loadIcmsCstOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await cstsService.searchSelect({ search, pageSize: 20, pageNumber, taxType: 0 });
+    return { ...result, items: result.items.map(item => ({ id: extractCode(item.label), label: item.label })) };
+  }, []);
+
+  /**
+   * Busca CSTs do IPI para o dropdown.
+   */
+  const loadIpiCstOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await cstsService.searchSelect({ search, pageSize: 20, pageNumber, taxType: 1 });
+    return { ...result, items: result.items.map(item => ({ id: extractCode(item.label), label: item.label })) };
+  }, []);
+
+  /**
+   * Busca CSTs do PIS para o dropdown.
+   */
+  const loadPisCstOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await cstsService.searchSelect({ search, pageSize: 20, pageNumber, taxType: 2 });
+    return { ...result, items: result.items.map(item => ({ id: extractCode(item.label), label: item.label })) };
+  }, []);
+
+  /**
+   * Busca CSTs do COFINS para o dropdown.
+   */
+  const loadCofinsCstOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await cstsService.searchSelect({ search, pageSize: 20, pageNumber, taxType: 3 });
+    return { ...result, items: result.items.map(item => ({ id: extractCode(item.label), label: item.label })) };
+  }, []);
+
+  /**
+   * Busca CSOSNs para o dropdown.
+   * Retorna o código CSOSN como valor.
+   */
+  const loadCsosnOptions = useCallback(async ({ search, pageNumber }: SearchSelectParams): Promise<SearchSelectResult> => {
+    const result = await csosnsService.searchSelect({ search, pageSize: 20, pageNumber });
+    return {
+      ...result,
+      items: result.items.map(item => ({
+        id: extractCode(item.label),
+        label: item.label,
+      })),
+    };
+  }, []);
+
+  return { loadNcmOptions, loadCestOptions, loadCfopOptions, loadUnitOptions, loadMerchandiseOriginOptions, loadIcmsCstOptions, loadIpiCstOptions, loadPisCstOptions, loadCofinsCstOptions, loadCsosnOptions };
 }

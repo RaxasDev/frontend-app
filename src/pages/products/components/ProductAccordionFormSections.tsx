@@ -19,6 +19,11 @@ interface ProductAccordionFormSectionsProps {
   loadCfopOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
   loadUnitOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
   loadMerchandiseOriginOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  loadIcmsCstOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  loadIpiCstOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  loadPisCstOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  loadCofinsCstOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
+  loadCsosnOptions: (params: SearchSelectParams) => Promise<SearchSelectResult>;
   initialOptions: ProductFormInitialOptions;
 }
 
@@ -36,6 +41,11 @@ const ProductAccordionFormSections: React.FC<ProductAccordionFormSectionsProps> 
   loadCfopOptions,
   loadUnitOptions,
   loadMerchandiseOriginOptions,
+  loadIcmsCstOptions,
+  loadIpiCstOptions,
+  loadPisCstOptions,
+  loadCofinsCstOptions,
+  loadCsosnOptions,
   initialOptions,
 }) => {
   return (
@@ -273,13 +283,41 @@ const ProductAccordionFormSections: React.FC<ProductAccordionFormSectionsProps> 
             <div className="md:col-span-2 font-medium text-sm text-muted-foreground mt-2">ICMS</div>
 
             <div className="space-y-2">
-              <Label htmlFor="fiscal-icms-cst">ICMS CST</Label>
-              <Input id="fiscal-icms-cst" {...register('fiscalConfig.icmsCst')} disabled={isReadOnly} />
+              <Label>ICMS CST</Label>
+              <Controller
+                name="fiscalConfig.icmsCst"
+                control={control}
+                render={({ field }) => (
+                  <AsyncSelect
+                    loadOptions={loadIcmsCstOptions}
+                    value={field.value}
+                    onChange={(value) => field.onChange(value ?? '')}
+                    placeholder="Buscar CST..."
+                    searchPlaceholder="Digite o código ou descrição..."
+                    initialOption={initialOptions.icmsCst}
+                    disabled={isReadOnly}
+                  />
+                )}
+              />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="fiscal-icms-csosn">ICMS CSOSN</Label>
-              <Input id="fiscal-icms-csosn" {...register('fiscalConfig.icmsCsosn')} disabled={isReadOnly} />
+              <Label>ICMS CSOSN</Label>
+              <Controller
+                name="fiscalConfig.icmsCsosn"
+                control={control}
+                render={({ field }) => (
+                  <AsyncSelect
+                    loadOptions={loadCsosnOptions}
+                    value={field.value}
+                    onChange={(value) => field.onChange(value ?? '')}
+                    placeholder="Buscar CSOSN..."
+                    searchPlaceholder="Digite o código ou descrição..."
+                    initialOption={initialOptions.icmsCsosn}
+                    disabled={isReadOnly}
+                  />
+                )}
+              />
             </div>
 
             <div className="space-y-2">
@@ -309,8 +347,22 @@ const ProductAccordionFormSections: React.FC<ProductAccordionFormSectionsProps> 
             <div className="md:col-span-2 font-medium text-sm text-muted-foreground mt-2">IPI</div>
 
             <div className="space-y-2">
-              <Label htmlFor="fiscal-ipi-cst">IPI CST</Label>
-              <Input id="fiscal-ipi-cst" {...register('fiscalConfig.ipiCst')} disabled={isReadOnly} />
+              <Label>IPI CST</Label>
+              <Controller
+                name="fiscalConfig.ipiCst"
+                control={control}
+                render={({ field }) => (
+                  <AsyncSelect
+                    loadOptions={loadIpiCstOptions}
+                    value={field.value}
+                    onChange={(value) => field.onChange(value ?? '')}
+                    placeholder="Buscar CST..."
+                    searchPlaceholder="Digite o código ou descrição..."
+                    initialOption={initialOptions.ipiCst}
+                    disabled={isReadOnly}
+                  />
+                )}
+              />
             </div>
 
             <div className="space-y-2">
@@ -327,8 +379,22 @@ const ProductAccordionFormSections: React.FC<ProductAccordionFormSectionsProps> 
             <div className="md:col-span-2 font-medium text-sm text-muted-foreground mt-2">PIS</div>
 
             <div className="space-y-2">
-              <Label htmlFor="fiscal-pis-cst">PIS CST</Label>
-              <Input id="fiscal-pis-cst" {...register('fiscalConfig.pisCst')} disabled={isReadOnly} />
+              <Label>PIS CST</Label>
+              <Controller
+                name="fiscalConfig.pisCst"
+                control={control}
+                render={({ field }) => (
+                  <AsyncSelect
+                    loadOptions={loadPisCstOptions}
+                    value={field.value}
+                    onChange={(value) => field.onChange(value ?? '')}
+                    placeholder="Buscar CST..."
+                    searchPlaceholder="Digite o código ou descrição..."
+                    initialOption={initialOptions.pisCst}
+                    disabled={isReadOnly}
+                  />
+                )}
+              />
             </div>
 
             <div className="space-y-2">
@@ -340,8 +406,22 @@ const ProductAccordionFormSections: React.FC<ProductAccordionFormSectionsProps> 
             <div className="md:col-span-2 font-medium text-sm text-muted-foreground mt-2">COFINS</div>
 
             <div className="space-y-2">
-              <Label htmlFor="fiscal-cofins-cst">COFINS CST</Label>
-              <Input id="fiscal-cofins-cst" {...register('fiscalConfig.cofinsCst')} disabled={isReadOnly} />
+              <Label>COFINS CST</Label>
+              <Controller
+                name="fiscalConfig.cofinsCst"
+                control={control}
+                render={({ field }) => (
+                  <AsyncSelect
+                    loadOptions={loadCofinsCstOptions}
+                    value={field.value}
+                    onChange={(value) => field.onChange(value ?? '')}
+                    placeholder="Buscar CST..."
+                    searchPlaceholder="Digite o código ou descrição..."
+                    initialOption={initialOptions.cofinsCst}
+                    disabled={isReadOnly}
+                  />
+                )}
+              />
             </div>
 
             <div className="space-y-2">

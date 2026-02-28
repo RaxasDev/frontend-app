@@ -12,4 +12,9 @@ export interface ProductFormInitialOptions {
   merchandiseOrigin?: SearchSelectItem;
   internalSaleCfop?: SearchSelectItem;
   interstateSaleCfop?: SearchSelectItem;
+  icmsCst?: SearchSelectItem;
+  icmsCsosn?: SearchSelectItem;
+  ipiCst?: SearchSelectItem;
+  pisCst?: SearchSelectItem;
+  cofinsCst?: SearchSelectItem;
 }

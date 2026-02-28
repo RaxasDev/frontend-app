@@ -26,7 +26,7 @@ const ProductEditPage: React.FC = () => {
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [showProductData, setShowProductData] = useState(true);
   const [showFiscalConfig, setShowFiscalConfig] = useState(true);
-  const { loadNcmOptions, loadCestOptions, loadCfopOptions, loadUnitOptions, loadMerchandiseOriginOptions } = useProductSearchOptions();
+  const { loadNcmOptions, loadCestOptions, loadCfopOptions, loadUnitOptions, loadMerchandiseOriginOptions, loadIcmsCstOptions, loadIpiCstOptions, loadPisCstOptions, loadCofinsCstOptions, loadCsosnOptions } = useProductSearchOptions();
 
   const editSchema = useMemo(
     () => productSchema.extend({ fiscalConfig: productFiscalConfigSchema }),
@@ -135,6 +135,26 @@ const ProductEditPage: React.FC = () => {
   const merchandiseOriginInitialOption = useMemo(
     () => product?.merchandiseOriginId ? { id: product.merchandiseOriginId, label: String(product.merchandiseOrigin) } : undefined,
     [product?.merchandiseOriginId, product?.merchandiseOrigin]
+  );
+  const icmsCstInitialOption = useMemo(
+    () => product?.fiscalConfig?.icmsCst ? { id: product.fiscalConfig.icmsCst, label: product.fiscalConfig.icmsCst } : undefined,
+    [product?.fiscalConfig?.icmsCst]
+  );
+  const icmsCsosnInitialOption = useMemo(
+    () => product?.fiscalConfig?.icmsCsosn ? { id: product.fiscalConfig.icmsCsosn, label: product.fiscalConfig.icmsCsosn } : undefined,
+    [product?.fiscalConfig?.icmsCsosn]
+  );
+  const ipiCstInitialOption = useMemo(
+    () => product?.fiscalConfig?.ipiCst ? { id: product.fiscalConfig.ipiCst, label: product.fiscalConfig.ipiCst } : undefined,
+    [product?.fiscalConfig?.ipiCst]
+  );
+  const pisCstInitialOption = useMemo(
+    () => product?.fiscalConfig?.pisCst ? { id: product.fiscalConfig.pisCst, label: product.fiscalConfig.pisCst } : undefined,
+    [product?.fiscalConfig?.pisCst]
+  );
+  const cofinsCstInitialOption = useMemo(
+    () => product?.fiscalConfig?.cofinsCst ? { id: product.fiscalConfig.cofinsCst, label: product.fiscalConfig.cofinsCst } : undefined,
+    [product?.fiscalConfig?.cofinsCst]
   );
 
   /**
@@ -250,6 +270,11 @@ const ProductEditPage: React.FC = () => {
               loadCfopOptions={loadCfopOptions}
               loadUnitOptions={loadUnitOptions}
               loadMerchandiseOriginOptions={loadMerchandiseOriginOptions}
+              loadIcmsCstOptions={loadIcmsCstOptions}
+              loadIpiCstOptions={loadIpiCstOptions}
+              loadPisCstOptions={loadPisCstOptions}
+              loadCofinsCstOptions={loadCofinsCstOptions}
+              loadCsosnOptions={loadCsosnOptions}
               initialOptions={{
                 ncm: ncmInitialOption,
                 cest: cestInitialOption,
@@ -261,6 +286,11 @@ const ProductEditPage: React.FC = () => {
                 interstateSaleCfop: product?.fiscalConfig?.interstateSaleCfop != null
                   ? { id: String(product.fiscalConfig.interstateSaleCfop), label: String(product.fiscalConfig.interstateSaleCfop) }
                   : undefined,
+                icmsCst: icmsCstInitialOption,
+                icmsCsosn: icmsCsosnInitialOption,
+                ipiCst: ipiCstInitialOption,
+                pisCst: pisCstInitialOption,
+                cofinsCst: cofinsCstInitialOption,
               }}
             />
           </CardContent>
