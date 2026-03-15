@@ -14,9 +14,9 @@ export function useMyLicenses(): { activeLicenses: number[]; isLoading: boolean 
   const isCustomer = !!user?.customerId;
 
   const { data, isLoading } = useQuery({
-    queryKey: ['my-licenses'],
+    queryKey: ['my-licenses', user?.id],
     queryFn: licensesService.getMyLicenses,
-    enabled: isCustomer,
+    enabled: isCustomer && !!user?.id,
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
   });

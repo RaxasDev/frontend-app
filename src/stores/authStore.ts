@@ -1,6 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { QueryClient } from '@tanstack/react-query';
 import type { AuthUser, AuthTenant } from '@/types';
+
+type QueryClientGlobal = {
+  __APP_QUERY_CLIENT__?: QueryClient;
+};
+
+const getQueryClient = (): QueryClient | undefined => {
+  return (globalThis as QueryClientGlobal).__APP_QUERY_CLIENT__;
+};
 
 /**
  * Interface para o estado de autenticação.
@@ -208,6 +217,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       },
 
       clearAuth: () => {
+        getQueryClient()?.clear();
+
         set({
           ...initialState,
           isLoading: false,

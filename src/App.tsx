@@ -21,6 +21,12 @@ const queryClient = new QueryClient({
   },
 });
 
+type QueryClientGlobal = {
+  __APP_QUERY_CLIENT__?: QueryClient;
+};
+
+(globalThis as QueryClientGlobal).__APP_QUERY_CLIENT__ = queryClient;
+
 /**
  * Persister para IndexedDB.
  */

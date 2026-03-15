@@ -4,6 +4,8 @@ import { authService } from "@/services/auth";
 import { useNotificationStore } from "@/stores/notificationStore";
 import type { Notification, UnreadNotificationCount } from "@/types/notification";
 
+const SIGNALR_CLIENT_TYPE = "app";
+
 /**
  * URL base para conexão SignalR.
  * Remove '/api' do final da URL base da API.
@@ -134,10 +136,11 @@ class SignalRService {
 
     this.isManualDisconnect = false;
     const baseUrl = getSignalRBaseUrl();
+    const hubUrl = `${baseUrl}/hubs/notifications?clientType=${SIGNALR_CLIENT_TYPE}`;
 
     // Cria a conexão com withCredentials para enviar cookies
     this.connection = new signalR.HubConnectionBuilder()
-      .withUrl(`${baseUrl}/hubs/notifications`, {
+      .withUrl(hubUrl, {
         withCredentials: true,
         transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.LongPolling,
       })

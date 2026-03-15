@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/utils';
-import { useIsMobile } from '@/hooks';
+import { useIsMobile, useMyLicenses } from '@/hooks';
 import { useAuthStore } from '@/stores';
 import { Sidebar } from './Sidebar';
 import type { NavGroup } from './sidebar/types';
@@ -33,6 +33,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [npsModalOpen, setNpsModalOpen] = useState(false);
   const isMobile = useIsMobile();
+  useMyLicenses();
   const { user } = useAuthStore();
 
   // Mostra o modal NPS quando necessário (uma vez por sessão)
