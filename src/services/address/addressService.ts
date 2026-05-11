@@ -12,6 +12,13 @@ interface StatesResponse {
   totalItems: number;
 }
 
+interface CityLookupResponse {
+  id: string;
+  name: string;
+  ibgeCode: string | null;
+  stateId: string;
+}
+
 export const addressService = {
   async getStates(params?: { pageSize?: number }): Promise<StatesResponse> {
     const response = await apiClient.get<StatesResponse>('/States', {
@@ -29,6 +36,11 @@ export const addressService = {
         pageNumber: params?.pageNumber,
       },
     });
+    return response.data;
+  },
+
+  async getCityById(cityId: string): Promise<CityLookupResponse> {
+    const response = await apiClient.get<CityLookupResponse>(`/Cities/${cityId}`);
     return response.data;
   },
 };

@@ -10,6 +10,7 @@ interface ProductAccordionFormSectionsProps {
   register: UseFormRegister<ProductEditViewFormData>;
   errors: FieldErrors<ProductEditViewFormData>;
   isReadOnly: boolean;
+  disableCode?: boolean;
   showProductData: boolean;
   showFiscalConfig: boolean;
   onToggleProductData: () => void;
@@ -32,6 +33,7 @@ const ProductAccordionFormSections: React.FC<ProductAccordionFormSectionsProps> 
   register,
   errors,
   isReadOnly,
+  disableCode = false,
   showProductData,
   showFiscalConfig,
   onToggleProductData,
@@ -66,7 +68,7 @@ const ProductAccordionFormSections: React.FC<ProductAccordionFormSectionsProps> 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="code">Código</Label>
-                <Input id="code" {...register('code')} disabled error={errors.code?.message} />
+                <Input id="code" {...register('code')} disabled={isReadOnly || disableCode} error={errors.code?.message} />
               </div>
 
               <div className="space-y-2">

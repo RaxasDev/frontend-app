@@ -261,6 +261,7 @@ const ProductEditPage: React.FC = () => {
               register={register}
               errors={errors}
               isReadOnly={false}
+              disableCode
               showProductData={showProductData}
               showFiscalConfig={showFiscalConfig}
               onToggleProductData={() => setShowProductData((prev) => !prev)}

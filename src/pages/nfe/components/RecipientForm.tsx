@@ -76,9 +76,26 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipient, onChange, fiel
     setStateChangeCounter(c => c + 1);
   }, [onChange]);
 
-  const handleCitySelect = useCallback((value: string | null, item: SearchSelectItem | null) => {
-    onChange('city', item?.label || '');
-    onChange('cityCode', value || '');
+  const handleCitySelect = useCallback(async (value: string | null, item: SearchSelectItem | null) => {
+    if (!value || !item) {
+      onChange('city', '');
+      onChange('cityCode', '');
+      setCityInitialOption(undefined);
+      return;
+    }
+
+    onChange('city', item.label);
+
+    try {
+      const selectedCity = await addressService.getCityById(value);
+      const ibgeCode = selectedCity.ibgeCode?.trim() || '';
+
+      onChange('cityCode', ibgeCode);
+      setCityInitialOption({ id: ibgeCode || value, label: item.label });
+    } catch {
+      onChange('cityCode', '');
+      setCityInitialOption({ id: value, label: item.label });
+    }
   }, [onChange]);
 
   return (

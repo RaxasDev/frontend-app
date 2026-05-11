@@ -83,6 +83,7 @@ export interface CreateProductRequest {
   salePrice?: number;
   costPrice?: number;
   barcode?: string;
+  fiscalConfig?: UpdateProductFiscalConfigRequest;
 }
 
 /**

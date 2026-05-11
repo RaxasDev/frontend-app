@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { ProductTypeEnum } from '@/types/product/enums';
 
+const optionalCfopSchema = z.string().optional().or(z.literal('')).refine(
+  (value) => !value || (/^\d{4}$/.test(value) && Number(value) >= 1000 && Number(value) <= 9999),
+  'CFOP deve estar entre 1000 e 9999'
+);
+
 /**
  * Schema de validação para criação/edição de produto.
  */
@@ -30,8 +35,8 @@ export type ProductFormData = z.infer<typeof productSchema>;
  * Schema de validação para configuração fiscal do produto.
  */
 export const productFiscalConfigSchema = z.object({
-  internalSaleCfop: z.string().optional().or(z.literal('')),
-  interstateSaleCfop: z.string().optional().or(z.literal('')),
+  internalSaleCfop: optionalCfopSchema,
+  interstateSaleCfop: optionalCfopSchema,
   icmsCst: z.string().optional().or(z.literal('')),
   icmsCsosn: z.string().optional().or(z.literal('')),
   icmsRate: z.string().optional().or(z.literal('')),
