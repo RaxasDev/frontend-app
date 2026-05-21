@@ -9,6 +9,8 @@ export { PROFILE_ROUTE } from './profileRoute';
 export { FEEDBACK_ROUTE } from './feedbackRoute';
 export { BUG_REPORT_ROUTE } from './bugReportRoute';
 export { MODULE_NOT_AVAILABLE_ROUTE } from './moduleNotAvailableRoute';
+export { FORGOT_PASSWORD_ROUTE } from './forgotPasswordRoute';
+export { RESET_PASSWORD_ROUTE } from './resetPasswordRoute';
 
 // Re-importa para criar objeto de compatibilidade
 import { LOGIN_ROUTE } from './loginRoute';
@@ -22,6 +24,8 @@ import { PROFILE_ROUTE } from './profileRoute';
 import { FEEDBACK_ROUTE } from './feedbackRoute';
 import { BUG_REPORT_ROUTE } from './bugReportRoute';
 import { MODULE_NOT_AVAILABLE_ROUTE } from './moduleNotAvailableRoute';
+import { FORGOT_PASSWORD_ROUTE } from './forgotPasswordRoute';
+import { RESET_PASSWORD_ROUTE } from './resetPasswordRoute';
 
 /**
  * Objeto de rotas da aplicação (Portal do Cliente).
@@ -38,4 +42,6 @@ export const ROUTES = {
   FEEDBACK: FEEDBACK_ROUTE,
   BUG_REPORT: BUG_REPORT_ROUTE,
   MODULE_NOT_AVAILABLE: MODULE_NOT_AVAILABLE_ROUTE,
+  FORGOT_PASSWORD: FORGOT_PASSWORD_ROUTE,
+  RESET_PASSWORD: RESET_PASSWORD_ROUTE,
 } as const;

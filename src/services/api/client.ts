@@ -143,7 +143,13 @@ const shouldShowSuccessToast = (config: InternalAxiosRequestConfig): boolean => 
 const shouldSuppressNotification = (config: InternalAxiosRequestConfig): boolean => {
   // Requisições de refresh, login e me não devem mostrar toast automático
   const url = config.url || '';
-  const suppressUrls = ['/Auth/refresh', '/Auth/login', '/Auth/me'];
+  const suppressUrls = [
+    '/Auth/refresh',
+    '/Auth/login',
+    '/Auth/me',
+    '/auth/request-password-reset',
+    '/auth/reset-password',
+  ];
   return suppressUrls.some(path => url.includes(path));
 };
 
