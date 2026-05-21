@@ -6,3 +6,4 @@ export * from './Tenant';
 export * from './AuthResponse';
 export * from './LoginCredentials';
 export * from './RefreshTokenRequest';
+export * from './PasswordRecovery';

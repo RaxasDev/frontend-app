@@ -7,6 +7,8 @@ import { Module } from '@/hooks/license/useModuleAccess';
 
 // Páginas carregadas com lazy loading para code splitting
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
+const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const HomePage = lazy(() => import('@/pages/home/HomePage'));
 
@@ -66,6 +68,26 @@ export const router = createBrowserRouter([
     element: (
       <PublicRoute>
         {withSuspense(LoginPage)}
+      </PublicRoute>
+    ),
+  },
+
+  // Rota de "Esqueci minha senha" (pública)
+  {
+    path: ROUTES.FORGOT_PASSWORD,
+    element: (
+      <PublicRoute>
+        {withSuspense(ForgotPasswordPage)}
+      </PublicRoute>
+    ),
+  },
+
+  // Rota de "Redefinir senha" (pública)
+  {
+    path: ROUTES.RESET_PASSWORD,
+    element: (
+      <PublicRoute>
+        {withSuspense(ResetPasswordPage)}
       </PublicRoute>
     ),
   },

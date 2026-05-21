@@ -1,5 +1,13 @@
 import { apiClient } from '@/services/api';
-import type { AuthResponse, LoginCredentials, RefreshTokenRequest } from '@/types';
+import type {
+  AuthResponse,
+  LoginCredentials,
+  RefreshTokenRequest,
+  RequestPasswordResetRequest,
+  RequestPasswordResetResponse,
+  ResetPasswordRequest,
+  ResetPasswordResponse,
+} from '@/types';
 
 /**
  * Endpoints da API de autenticação.
@@ -9,6 +17,8 @@ const AUTH_ENDPOINTS = {
   REFRESH: '/Auth/refresh',
   LOGOUT: '/Auth/logout',
   ME: '/Auth/me',
+  REQUEST_PASSWORD_RESET: '/auth/request-password-reset',
+  RESET_PASSWORD: '/auth/reset-password',
 } as const;
 
 /**
@@ -56,6 +66,37 @@ export const authService = {
    */
   async getCurrentUser(): Promise<AuthResponse> {
     const response = await apiClient.get<AuthResponse>(AUTH_ENDPOINTS.ME);
+    return response.data;
+  },
+
+  /**
+   * Solicita o envio do link de redefinição de senha.
+   * Por segurança, o backend retorna 200 mesmo quando o e-mail não está cadastrado.
+   * @param request - Email do usuário
+   * @returns Resposta genérica com mensagem
+   */
+  async requestPasswordReset(
+    request: RequestPasswordResetRequest,
+  ): Promise<RequestPasswordResetResponse> {
+    const response = await apiClient.post<RequestPasswordResetResponse>(
+      AUTH_ENDPOINTS.REQUEST_PASSWORD_RESET,
+      request,
+    );
+    return response.data;
+  },
+
+  /**
+   * Redefine a senha do usuário utilizando o token recebido por e-mail.
+   * @param request - Token + nova senha + confirmação
+   * @returns Resposta com mensagem
+   */
+  async resetPassword(
+    request: ResetPasswordRequest,
+  ): Promise<ResetPasswordResponse> {
+    const response = await apiClient.post<ResetPasswordResponse>(
+      AUTH_ENDPOINTS.RESET_PASSWORD,
+      request,
+    );
     return response.data;
   },
 };
