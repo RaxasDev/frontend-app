@@ -140,7 +140,7 @@ export const InvoiceEventTypeLabels: Record<InvoiceEventTypeEnum, string> = {
 export enum InvoiceErrorSourceEnum {
   Validation = 1,
   Sefaz = 2,
-  NuvemFiscal = 3,
+  ACBr = 3,
   Internal = 4,
 }
 
@@ -150,7 +150,7 @@ export enum InvoiceErrorSourceEnum {
 export const InvoiceErrorSourceLabels: Record<InvoiceErrorSourceEnum, string> = {
   [InvoiceErrorSourceEnum.Validation]: 'Validação',
   [InvoiceErrorSourceEnum.Sefaz]: 'SEFAZ',
-  [InvoiceErrorSourceEnum.NuvemFiscal]: 'Nuvem Fiscal',
+  [InvoiceErrorSourceEnum.ACBr]: 'ACBr',
   [InvoiceErrorSourceEnum.Internal]: 'Interno',
 };
 
