@@ -57,12 +57,27 @@ const RecipientForm: React.FC<RecipientFormProps> = ({ recipient, onChange, fiel
 
     if (result.street) onChange('street', result.street);
     if (result.neighborhood) onChange('neighborhood', result.neighborhood);
-    if (result.city) onChange('city', result.city);
     if (result.state) onChange('state', result.state);
-    if (result.ibgeCode) onChange('cityCode', result.ibgeCode);
 
-    if (result.city) {
-      setCityInitialOption({ id: result.ibgeCode || result.city, label: result.city });
+    if (result.ibgeCode) {
+      try {
+        const city = await addressService.getCityByIbgeCode(result.ibgeCode);
+        const cityId = city.id;
+        const cityName = city.name;
+        onChange('city', cityName);
+        onChange('cityCode', cityId);
+        setCityInitialOption({ id: cityId, label: cityName });
+      } catch {
+        if (result.city) {
+          onChange('city', result.city);
+          onChange('cityCode', '');
+          setCityInitialOption({ id: result.city, label: result.city });
+        }
+      }
+      setStateChangeCounter(c => c + 1);
+    } else if (result.city) {
+      onChange('city', result.city);
+      setCityInitialOption({ id: result.city, label: result.city });
       setStateChangeCounter(c => c + 1);
     }
   }, [recipient.zipCode, lookupCep, onChange]);

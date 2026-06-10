@@ -43,4 +43,9 @@ export const addressService = {
     const response = await apiClient.get<CityLookupResponse>(`/Cities/${cityId}`);
     return response.data;
   },
+
+  async getCityByIbgeCode(ibgeCode: string): Promise<CityLookupResponse> {
+    const response = await apiClient.get<CityLookupResponse>(`/Cities/by-ibge/${ibgeCode}`);
+    return response.data;
+  },
 };
